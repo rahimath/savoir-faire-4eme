@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Savoir-faire • 4ème</title>
+
+<!-- Google Analytics — remplace G-XXXXXXXXXX par ton vrai ID de mesure -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-XQ4DN592LC');
+</script>
+
+
+<!-- KaTeX : police Computer Modern (= LaTeX standard), synchrone et très rapide -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+        onload="window._katexReady=true; if(window._katexQueue){window._katexQueue.forEach(f=>f()); window._katexQueue=[];}"></script>
+
+<!-- marked.js pour le Markdown dans les corrections -->
+<script src="https://cdn.jsdelivr.net/npm/marked@9/marked.min.js"></script>
+
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+:root{--bg:#faf9f6;--paper:#fff;--ink:#1c1b19;--soft:#5d5a53;--faint:#a9a59b;--line:#e4e1d9;--accent:#c0392b;--accent-soft:#fbe6e3;--ok:#1f7a4f;--ok-soft:#dff3e8;--mid:#b9770e;--mid-soft:#fbefd5;--ko:#b3402f;--ko-soft:#f8e1dc;--w:300px}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer}
+code{font-family:'DM Mono',monospace;font-size:.72rem;color:var(--accent)}
+#side{position:fixed;inset:0 auto 0 0;width:var(--w);background:var(--paper);border-right:1px solid var(--line);display:flex;flex-direction:column;z-index:50;transition:transform .5s cubic-bezier(.4,0,.2,1);will-change:transform}
+.brand{display:flex;align-items:center;gap:10px;padding:22px 20px 14px}
+.logo{width:30px;height:30px;border-radius:8px;background:var(--accent);color:#fff;display:grid;place-items:center;font:italic 600 1.1rem Lora,serif}
+.brand b{font:600 1.05rem Lora,serif}.brand small{display:block;font-size:.7rem;color:var(--soft);font-weight:400;font-family:'DM Sans'}
+.nav-top{padding:0 12px}
+.nav-link{display:block;padding:9px 10px;border-radius:8px;font-size:.88rem;font-weight:500;color:var(--soft)}
+.nav-link:hover{background:var(--bg)}.nav-link.on{background:var(--accent-soft);color:var(--accent)}
+#q-search{margin:10px 12px 6px;width:calc(100% - 24px);padding:9px 12px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:.85rem;background:var(--bg)}
+#q-search:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+#nav{flex:1;overflow-y:auto;padding:6px 12px 16px}
+.ch-t{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:8px;font-size:.82rem;font-weight:500}
+.ch-t:hover{background:var(--bg)}.ch-t.on{color:var(--accent)}
+.ch-t b{width:20px;height:20px;border-radius:50%;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center;font:500 .65rem 'DM Mono',monospace;flex:none}
+.ch-t span{flex:1}.ch-t em{font:normal .68rem 'DM Mono',monospace;color:var(--faint)}
+.sk{display:none;padding:2px 0 8px 14px}.ch.open .sk{display:block}
+.sk-i{display:flex;align-items:baseline;gap:7px;padding:6px 8px;border-radius:6px;font-size:.78rem;color:var(--soft);line-height:1.35}
+.sk-i:hover{background:var(--bg)}.sk-i.on{background:var(--accent-soft);color:var(--ink)}.sk-i.hide,.ch.hide{display:none}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;border:1.5px solid var(--faint);flex:none;position:relative;top:-1px}
+.dot.s{background:var(--ok);border-color:var(--ok)}.dot.a{background:var(--mid);border-color:var(--mid)}.dot.n{background:var(--ko);border-color:var(--ko)}
+.side-foot{padding:12px;border-top:1px solid var(--line)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 18px;border-radius:10px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);font-size:.85rem;font-weight:500;transition:background .15s}
+.btn:hover:not(:disabled){background:var(--bg)}.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.pri{background:var(--ink);color:#fff}.btn.pri:hover:not(:disabled){background:#38362f}
+.btn.wide{width:100%}
+#top{display:none}
+main{margin-left:var(--w);padding:48px 40px 80px;transition:margin-left .5s cubic-bezier(.4,0,.2,1)}
+#view{max-width:720px;margin:0 auto}
+h1{font:600 1.7rem/1.25 Lora,serif;letter-spacing:-.01em;margin:6px 0 8px}
+h2{font:500 .72rem 'DM Sans';text-transform:uppercase;letter-spacing:.09em;color:var(--soft);margin:34px 0 10px}
+.lead{color:var(--soft);line-height:1.6;font-size:.95rem}
+.crumb{font-size:.78rem;color:var(--soft)}.crumb a:hover{color:var(--accent)}
+.meta{display:flex;align-items:center;gap:10px;font-size:.78rem;color:var(--soft);margin-bottom:22px;flex-wrap:wrap}
+.hist{display:inline-flex;gap:4px;margin-left:10px}
+.row{display:flex;align-items:center;gap:12px;padding:13px 16px;background:var(--paper);border:1px solid var(--line);border-radius:12px;margin-bottom:8px;font-size:.92rem;line-height:1.4;transition:border-color .15s}
+.row:hover{border-color:var(--accent)}.row span{flex:1}.row small{color:var(--soft);font-size:.74rem;white-space:nowrap}
+.chip{font-size:.7rem;font-weight:500;padding:3px 9px;border-radius:20px;background:var(--bg);color:var(--faint);white-space:nowrap}
+.chip.s{background:var(--ok-soft);color:var(--ok)}.chip.a{background:var(--mid-soft);color:var(--mid)}.chip.n{background:var(--ko-soft);color:var(--ko)}
+.empty{color:var(--soft);font-size:.88rem;padding:6px 2px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.lab{font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;font-weight:500;color:var(--soft);margin-bottom:14px}
+.lab.ok{color:var(--ok)}
+.pane{padding:30px 36px}
+#question-text,#answer-text{font-family:Lora,serif;font-size:1.05rem;line-height:1.8}
+#question-text p,#answer-text p{margin-bottom:.4em}#question-text ul,#question-text ol,#answer-text ul,#answer-text ol{padding-left:1.5em;margin:.4em 0 .65em}
+#answer-text li{margin-bottom:.4em}#answer-text strong{font-weight:600;color:var(--ok)}
+#answer-text h3{font-size:1rem;font-weight:600;color:var(--ok);margin:.8em 0 .3em}
+#ans{display:none;border-top:1px solid var(--line);background:#f6fbf8}#ans.on{display:block}
+.eval{margin-top:26px;padding-top:20px;border-top:1px dashed var(--line);font-family:'DM Sans',sans-serif}
+.eval p{font-weight:500;font-size:.92rem;margin-bottom:10px}
+.eval .opts{display:flex;gap:8px;flex-wrap:wrap}
+.opt{padding:9px 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);font-size:.85rem;font-weight:500}
+.opt:hover:not(:disabled){border-width:1.5px}.opt:disabled{cursor:default}
+.opt.s:hover,.opt.s.sel{border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
+.opt.a:hover,.opt.a.sel{border-color:var(--mid);background:var(--mid-soft);color:var(--mid)}
+.opt.n:hover,.opt.n.sel{border-color:var(--ko);background:var(--ko-soft);color:var(--ko)}
+.opt:disabled:not(.sel){opacity:.45}
+#done{font-weight:400!important;color:var(--soft);font-size:.82rem!important;margin:10px 0 0!important}
+.actions{display:flex;gap:10px;padding:18px 36px;border-top:1px solid var(--line);background:var(--bg);flex-wrap:wrap}
+.actions .push{margin-left:auto}
+.pn{display:flex;justify-content:space-between;gap:12px;margin-top:22px;font-size:.82rem;color:var(--soft)}.pn a:hover{color:var(--accent)}
+.error-box{background:#fff5f5;border:1px solid #f5c2c2;border-radius:10px;padding:14px 18px;font:.85rem 'DM Sans';color:var(--ko)}
+.note{margin-top:34px;font-size:.78rem;color:var(--faint);line-height:1.6}
+#collapse{position:fixed;top:20px;left:calc(var(--w) - 46px);z-index:60;width:34px;height:34px;border:0;background:none;border-radius:8px;color:var(--soft);display:grid;place-items:center;transition:left .5s cubic-bezier(.4,0,.2,1),background .15s}
+#collapse:hover{background:rgba(0,0,0,.06);color:var(--ink)}
+#collapse svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#nav-today{display:flex;justify-content:space-between;align-items:center}
+#nav-today small{font:400 .75rem 'DM Mono',monospace;color:var(--faint)}#nav-today.on small{color:var(--accent)}
+.ch-t.on b{background:var(--accent);border-color:var(--accent);color:#fff}
+.list{border-top:1px solid var(--line)}
+.list .row{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;margin-bottom:0;padding:14px 4px}
+.list .row:hover{border-color:var(--line);background:rgba(0,0,0,.02)}
+.list .chip{border:1px solid #e4e1d9}.list .chip.s{border-color:#c3e3d2}.list .chip.a{border-color:#f1dcae}.list .chip.n{border-color:#eec6bd}
+@media(min-width:821px){body.collapsed #side{transform:translateX(-100%)}body.collapsed main{margin-left:0}body.collapsed #collapse{left:14px}}
+@media(max-width:820px){#collapse{display:none}}
+@media(max-width:820px){
+ #side{transform:translateX(-100%)}body.menu #side{transform:none;box-shadow:4px 0 24px rgba(0,0,0,.15)}
+ #top{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:40;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 16px;margin-left:0}
+ #top button{border:1px solid var(--line);background:var(--paper);border-radius:8px;width:36px;height:36px;font-size:1.1rem}
+ main{margin-left:0;padding:26px 16px 60px}.pane{padding:24px 20px}.actions{padding:16px 20px}}
+</style>
+</head>
+<body>
+<div id="top"><button onclick="document.body.classList.toggle('menu')" aria-label="Menu">☰</button><b style="font:600 1rem Lora,serif">Savoir-faire · 4ème</b></div>
+<button id="collapse" onclick="document.body.classList.toggle('collapsed')" aria-label="Afficher ou masquer le menu" title="Afficher / masquer le menu"><svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="3"/><line x1="9.5" y1="4.5" x2="9.5" y2="19.5"/></svg></button>
+<aside id="side">
+  <a class="brand" href="#aujourdhui"><span class="logo">4</span><b>Savoir-faire<small>4ème</small></b></a>
+  <div class="nav-top"><a class="nav-link" id="nav-today" href="#aujourdhui"><span>Aujourd’hui</span><small id="date"></small></a></div>
+  <input id="q-search" type="search" placeholder="Chercher un savoir-faire…" autocomplete="off">
+  <div id="nav"></div>
+  <div class="side-foot"><button class="btn wide" onclick="randomSkill()">Au hasard</button></div>
+</aside>
+<main><div id="view"></div></main>
+<script>
+
+// ── KATEX RENDER ─────────────────────────────────────────────────────────────
+// KaTeX = Computer Modern (police LaTeX standard), synchrone, instantané.
+function renderKatex(el) {
+  function doRender() {
+    try {
+      renderMathInElement(el, {
+        delimiters: [
+          {left:'$$', right:'$$', display:true},
+          {left:'$',  right:'$',  display:false},
+        ],
+        throwOnError: false,
+        strict: false,
+      });
+    } catch(e) {}
+  }
+  if (window._katexReady) {
+    doRender();
+  } else {
+    window._katexQueue = window._katexQueue || [];
+    window._katexQueue.push(doRender);
+  }
+}
+
+function renderContent(rawText, el) {
+  if (!rawText) { el.innerHTML = ''; return; }
+  const stash = [];
+  const uid = () => `@@M${stash.length - 1}@@`;
+  let s = rawText
+    .replace(/<svg[\s\S]*?<\/svg>/g, m => { stash.push(m); return uid(); })
+    .replace(/<div[\s\S]*?<\/div>/g, m => { stash.push(m); return uid(); })
+    .replace(/\$\$([\s\S]*?)\$\$/g,  m => { stash.push(m); return uid(); })
+    .replace(/(?<!\$)\$(?!\$)((?:[^$\\]|\\[\s\S])+?)\$(?!\$)/g, m => { stash.push(m); return uid(); });
+  let html = marked.parse(s);
+  html = html.replace(/@@M(\d+)@@/g, (_, i) => stash[i]);
+  el.innerHTML = html;
+  renderKatex(el);
+}
+
+// ── HELPERS ───────────────────────────────────────────────────────────────────
+function rand(a, b) { return Math.floor(Math.random() * (b - a + 1)) + a; }
+function pick(arr)  { return arr[Math.floor(Math.random() * arr.length)]; }
+function shuffle(a) { const b=[...a]; for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];} return b; }
+function frac(n, d) { return `\\dfrac{${n}}{${d}}`; }
+function pgcd(a, b) { a=Math.abs(a); b=Math.abs(b); while(b){[a,b]=[b,a%b];} return a; }
+function simplFrac(n, d) { const g=pgcd(n,d); return g>1 ? frac(n/g,d/g) : frac(n,d); }
+function ppcm(a, b) { return (a*b)/pgcd(a,b); }
+
+function makeTriangleSVG(A, B, C, labels) {
+  const svgW = 340, svgH = 240;
+  const pad = 44;
+
+  const pts = [A, B, C];
+  const minX = Math.min(...pts.map(p => p.x));
+  const maxX = Math.max(...pts.map(p => p.x));
+  const minY = Math.min(...pts.map(p => p.y));
+  const maxY = Math.max(...pts.map(p => p.y));
+
+  const scaleX = (svgW - 2 * pad) / Math.max(maxX - minX, 0.01);
+  const scaleY = (svgH - 2 * pad) / Math.max(maxY - minY, 0.01);
+  const scale = Math.min(scaleX, scaleY);
+
+  const cx = (svgW - (maxX - minX) * scale) / 2;
+  const cy = (svgH - (maxY - minY) * scale) / 2;
+
+  const tx = p => cx + (p.x - minX) * scale;
+  const ty = p => svgH - (cy + (p.y - minY) * scale);
+
+  const sA = { x: tx(A), y: ty(A) };
+  const sB = { x: tx(B), y: ty(B) };
+  const sC = { x: tx(C), y: ty(C) };
+
+  const fmt = n => {
+    if (n == null) return '';
+    if (Number.isInteger(n)) return `${n}`;
+    return `${n.toFixed(1).replace('.', ',')}`;
+  };
+
+  const sideLabel = (p1, p2, p3, text, color) => {
+    // p3 = le troisième sommet (pour savoir de quel côté est l'intérieur)
+    if (text == null) return '';
+    const mx = (p1.x + p2.x) / 2;
+    const my = (p1.y + p2.y) / 2;
+    const dx = p2.x - p1.x;
+    const dy = p2.y - p1.y;
+    let angle = Math.atan2(dy, dx) * 180 / Math.PI;
+    if (angle > 90 || angle < -90) angle += 180;
+    const len = Math.sqrt(dx * dx + dy * dy);
+    // Normale unitaire
+    let nx = -dy / len;
+    let ny = dx / len;
+    // Vérifier que le décalage va vers l'extérieur (opposé à p3)
+    const toP3x = p3.x - mx;
+    const toP3y = p3.y - my;
+    if (nx * toP3x + ny * toP3y > 0) { nx = -nx; ny = -ny; }
+    const dist = 14;
+    return `<text x="${mx + nx*dist}" y="${my + ny*dist}" text-anchor="middle" dominant-baseline="middle"
+      font-family="Lora,serif" font-size="11" fill="${color}"
+      transform="rotate(${angle}, ${mx + nx*dist}, ${my + ny*dist})">${text}</text>`;
+  };
+
+  // Arc d'angle
+  const makeArc = (vertex, p1, p2, r, label) => {
+    const a1 = Math.atan2(p1.y - vertex.y, p1.x - vertex.x);
+    const a2 = Math.atan2(p2.y - vertex.y, p2.x - vertex.x);
+    let diff = a2 - a1;
+    while (diff > Math.PI) diff -= 2 * Math.PI;
+    while (diff < -Math.PI) diff += 2 * Math.PI;
+    const end = a1 + diff;
+    const x1 = vertex.x + r * Math.cos(a1);
+    const y1 = vertex.y + r * Math.sin(a1);
+    const x2 = vertex.x + r * Math.cos(end);
+    const y2 = vertex.y + r * Math.sin(end);
+    const largeArc = Math.abs(diff) > Math.PI ? 1 : 0;
+    const sweep = diff > 0 ? 1 : 0;
+    const midAngle = a1 + diff / 2;
+    const labelR = r + 14;
+    const lx = vertex.x + labelR * Math.cos(midAngle);
+    const ly = vertex.y + labelR * Math.sin(midAngle);
+    return `
+      <path d="M ${x1} ${y1} A ${r} ${r} 0 ${largeArc} ${sweep} ${x2} ${y2}"
+        fill="none" stroke="#2a6496" stroke-width="1"/>
+      ${label != null ? `<text x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="middle"
+        font-family="Lora,serif" font-size="10" fill="#2a6496">${fmt(label)}°</text>` : ''}
+    `;
+  };
+
+  // Labels des sommets décalés vers l'extérieur
+  const centroid = { x: (sA.x + sB.x + sC.x) / 3, y: (sA.y + sB.y + sC.y) / 3 };
+  const labelOffset = (pt, dist = 16) => {
+    const dx = pt.x - centroid.x, dy = pt.y - centroid.y;
+    const len = Math.sqrt(dx * dx + dy * dy);
+    return { x: pt.x + dx / len * dist, y: pt.y + dy / len * dist };
+  };
+
+  const lA = labelOffset(sA);
+  const lB = labelOffset(sB);
+  const lC = labelOffset(sC);
+
+  let svg = `<svg viewBox="0 0 ${svgW} ${svgH}" xmlns="http://www.w3.org/2000/svg"
+    style="max-width:100%; display:block; margin:12px auto; background:#fdfbf7; border:1.5px solid #ddd8cf; border-radius:10px;">`;
+
+  svg += `<polygon points="${sA.x},${sA.y} ${sB.x},${sB.y} ${sC.x},${sC.y}"
+    fill="none" stroke="#1a1714" stroke-width="1.5"/>`;
+
+  // Rayon de l'arc inversement proportionnel à l'angle : petit angle = grand arc
+  const arcRadius = (angleDeg) => {
+    if (angleDeg == null) return 18;
+    if (angleDeg <= 25)  return 35;
+    if (angleDeg <= 35)  return 32;
+    if (angleDeg <= 55)  return 28;
+    if (angleDeg <= 80)  return 23;
+    if (angleDeg <= 110) return 19;
+    return 17;
+  };
+
+  if (labels.angleA != null) svg += makeArc(sA, sB, sC, arcRadius(labels.angleA), labels.angleA);
+  if (labels.angleB != null) svg += makeArc(sB, sA, sC, arcRadius(labels.angleB), labels.angleB);
+  if (labels.angleC != null) svg += makeArc(sC, sA, sB, arcRadius(labels.angleC), labels.angleC);
+
+  if (labels.AB != null) svg += sideLabel(sA, sB, sC, `${fmt(labels.AB)} cm`, '#c0392b');
+  if (labels.BC != null) svg += sideLabel(sB, sC, sA, `${fmt(labels.BC)} cm`, '#c0392b');
+  if (labels.AC != null) svg += sideLabel(sA, sC, sB, `${fmt(labels.AC)} cm`, '#c0392b');
+
+  const ptStyle = `font-family="Lora,serif" font-size="13" font-weight="600" fill="#1a1714" text-anchor="middle" dominant-baseline="middle" font-style="italic"`;
+  svg += `<text x="${lA.x}" y="${lA.y}" ${ptStyle}>A</text>`;
+  svg += `<text x="${lB.x}" y="${lB.y}" ${ptStyle}>B</text>`;
+  svg += `<text x="${lC.x}" y="${lC.y}" ${ptStyle}>C</text>`;
+
+  svg += `</svg>`;
+  return svg;
+}
+
+// ── GENERATORS ────────────────────────────────────────────────────────────────
+// Each returns { question:string, correction:string }
+// Both are pure Markdown+LaTeX strings, no API needed.
+const G = {};
+
+const _sg = n => n < 0 ? `(${n})` : `${n}`;
+const _rn = (lo, hi) => { let v; do { v = rand(lo, hi); } while (v === 0); return v; };
+const _rnAbs = (min, max) => (Math.random() < 0.5 ? -1 : 1) * rand(min, max);
+const _simp = (op, n) => n < 0 ? (op === '+' ? `- ${-n}` : `+ ${-n}`) : `${op} ${n}`;
+const _aligned = lines => {
+  const L = lines.filter((l, i) => i === 0 || l !== lines[i - 1]);
+  return `$$\\begin{aligned}\n  A &= ${L[0]}${L.slice(1).map(l => ` \\\\[3pt]\n  &= ${l}`).join('')}\n\\end{aligned}$$`;
+};
+
+G[11] = () => {
+  const gen81 = () => {
+    const type = pick([1, 2, 3]);
+    const a = rand(1, 19), b = rand(1, 19);
+  
+    let expr, corrText;
+  
+    if (type === 1) {
+      // a + (-b)
+      const res = a - b;
+      expr = `${a} + (-${b})`;
+      const resStr = res >= 0 ? `${res}` : `${res}`;
+      corrText = `On utilise la règle des signes : $+\\,(\\,- \\ldots\\,) = - \\ldots$\n\n$$${a} + (-${b}) = ${a} - ${b} = ${resStr}$$`;
+    }
+  
+    else if (type === 2) {
+      // -a + b
+      const res = -a + b;
+      expr = `-${a} + ${b}`;
+      corrText = `$$-${a} + ${b} = ${res}$$`;
+    }
+  
+    else {
+      // -a + (-b)
+      const res = -(a + b);
+      expr = `-${a} + (-${b})`;
+      corrText = `On utilise la règle des signes : $+\\,(\\,- \\ldots\\,) = - \\ldots$\n\n$$-${a} + (-${b}) = -${a} - ${b} = ${res}$$`;
+    }
+  
+    return {
+      question: `Calculer :\n\n$$${expr}$$`,
+      correction: corrText
+    };
+  };
+
+  const gen82 = () => {
+    const type = pick([1, 2, 3, 4]);
+    const a = rand(1, 19);
+    let b = rand(1, 19);
+  
+    let expr, corrText;
+  
+    if (type === 1) {
+      // a - b avec a < b
+      while (b <= a) { b = rand(a + 1, 19); }
+      const res = a - b;
+      expr = `${a} - ${b}`;
+      corrText = `$$${a} - ${b} = ${res}$$`;
+    }
+  
+    else if (type === 2) {
+      // a - (-b)
+      const res = a + b;
+      expr = `${a} - (-${b})`;
+      corrText = `On utilise la règle des signes : $-(-\\ldots) = +\\ldots$\n\n$$${a} - (-${b}) = ${a} + ${b} = ${res}$$`;
+    }
+  
+    else if (type === 3) {
+      // -a - b
+      const res = -(a + b);
+      expr = `-${a} - ${b}`;
+      corrText = `$$-${a} - ${b} = ${res}$$`;
+    }
+  
+    else {
+      // -a - (-b)
+      const res = -a + b;
+      expr = `-${a} - (-${b})`;
+      corrText = `On utilise la règle des signes : $-(-\\ldots) = +\\ldots$\n\n$$-${a} - (-${b}) = -${a} + ${b} = ${res}$$`;
+    }
+  
+    return {
+      question: `Calculer :\n\n$$${expr}$$`,
+      correction: corrText
+    };
+  };
+
+  return (Math.random() < 0.5 ? gen81 : gen82)();
+};
+
+G[12] = () => {
+  const nf = pick([2, 2, 2, 3]);
+  const f = Array.from({length: nf}, () => nf === 2 ? _rnAbs(2, 12) : _rnAbs(2, 6));
+  const expr = f.map(_sg).join(' \\times ');
+  const prod = f.reduce((a, b) => a * b, 1);
+  const neg = f.filter(x => x < 0).length;
+  const abs = f.map(Math.abs).join(' \\times ');
+  let txt;
+  if (nf === 2) {
+    if (neg === 0) txt = `$$A = ${expr} = ${prod}$$`;
+    else if (neg === 1) txt = `Les deux facteurs sont de **signes différents**, donc le produit est **négatif**.\n\n$$A = ${expr} = -(${abs}) = ${prod}$$`;
+    else txt = `Les deux facteurs sont **négatifs** (même signe), donc le produit est **positif**.\n\n$$A = ${expr} = ${abs} = ${prod}$$`;
+  } else {
+    const rule = neg === 0 ? '' : `Il y a **${neg}** facteur${neg > 1 ? 's' : ''} négatif${neg > 1 ? 's' : ''} : `
+      + (neg % 2 === 0 ? `c'est un nombre pair, donc le produit est **positif**.` : `c'est un nombre impair, donc le produit est **négatif**.`) + '\n\n';
+    txt = `${rule}$$A = ${expr} = ${prod < 0 ? '-' : ''}${abs} = ${prod}$$`;
+  }
+  return { question: `Calculer :\n\n$$A = ${expr}$$`, correction: txt };
+};
+
+G[13] = () => {
+  const b = _rnAbs(2, 12), q = _rnAbs(2, 12), a = b * q;
+  const frac = Math.random() < 0.4;
+  const expr = frac ? `\\dfrac{${a}}{${b}}` : `${_sg(a)} \\div ${_sg(b)}`;
+  const same = (a > 0) === (b > 0);
+  const absExpr = frac ? `\\dfrac{${Math.abs(a)}}{${Math.abs(b)}}` : `${Math.abs(a)} \\div ${Math.abs(b)}`;
+  let txt;
+  if (a > 0 && b > 0) txt = `$$A = ${expr} = ${q}$$`;
+  else if (same) txt = `Les deux nombres sont **négatifs** (même signe), donc le quotient est **positif**.\n\n$$A = ${expr} = ${absExpr} = ${q}$$`;
+  else txt = `Les deux nombres sont de **signes différents**, donc le quotient est **négatif**.\n\n$$A = ${expr} = -${absExpr} = ${q}$$`;
+  return { question: `Calculer :\n\n$$A = ${expr}$$`, correction: txt };
+};
+
+G[14] = () => {
+  const type = pick([1, 2, 3, 4, 5]);
+  const op = pick(['+', '-']);
+  let expr, lines;
+  if (type === 1) {            // a × b ± c
+    const a = _rnAbs(2, 9), b = _rnAbs(2, 9), c = _rn(-20, 20), p = a * b;
+    expr = `${_sg(a)} \\times ${_sg(b)} ${op} ${_sg(c)}`;
+    lines = [expr, `${p} ${op} ${_sg(c)}`, `${p} ${_simp(op, c)}`, `${op === '+' ? p + c : p - c}`];
+  } else if (type === 2) {     // c ± a × b
+    const a = _rnAbs(2, 9), b = _rnAbs(2, 9), c = _rn(-20, 20), p = a * b;
+    expr = `${c} ${op} ${_sg(a)} \\times ${_sg(b)}`;
+    lines = [expr, `${c} ${op} ${_sg(p)}`, `${c} ${_simp(op, p)}`, `${op === '+' ? c + p : c - p}`];
+  } else if (type === 3) {     // (a ± b) × c
+    let a, b, inner;
+    do { a = _rn(-15, 15); b = _rn(-15, 15); inner = op === '+' ? a + b : a - b; } while (inner === 0);
+    const c = _rnAbs(2, 9);
+    expr = `(${a} ${op} ${_sg(b)}) \\times ${_sg(c)}`;
+    lines = [expr, `(${a} ${_simp(op, b)}) \\times ${_sg(c)}`, `${_sg(inner)} \\times ${_sg(c)}`, `${inner * c}`];
+  } else if (type === 4) {     // a ÷ b ± c
+    const b = _rnAbs(2, 9), q = _rn(-9, 9), a = b * q, c = _rn(-20, 20);
+    expr = `${_sg(a)} \\div ${_sg(b)} ${op} ${_sg(c)}`;
+    lines = [expr, `${_sg(q)} ${op} ${_sg(c)}`, `${q} ${_simp(op, c)}`, `${op === '+' ? q + c : q - c}`];
+  } else {                     // a × b ± c × d
+    const a = _rnAbs(2, 9), b = _rnAbs(2, 9), c = _rnAbs(2, 9), d = _rnAbs(2, 9);
+    const p = a * b, r = c * d;
+    expr = `${_sg(a)} \\times ${_sg(b)} ${op} ${_sg(c)} \\times ${_sg(d)}`;
+    lines = [expr, `${p} ${op} ${_sg(r)}`, `${p} ${_simp(op, r)}`, `${op === '+' ? p + r : p - r}`];
+  }
+  return {
+    question: `Calculer :\n\n$$A = ${expr}$$`,
+    correction: `On respecte les priorités opératoires et les règles des signes :\n\n${_aligned(lines)}`
+  };
+};
+
+G[21] = () => {
+  const qType = pick([1, 2]);
+  const isTrue = Math.random() < 0.5;
+
+  const n2 = rand(3, 12);
+  const k = rand(3, 12);
+  const trueN1 = n2 * k;
+  const offset = pick([1, -1, 2, -2]);
+  const falseN1 = trueN1 + offset;
+  const n1 = isTrue ? trueN1 : falseN1;
+
+  let question, correction;
+
+  if (qType === 1) {
+    // "(n1) est-il un multiple de (n2) ?"
+    question = `$${n1}$ est-il un multiple de $${n2}$ ?`;
+    if (isTrue) {
+      correction = `On a : $${n1} = ${n2} \\times ${k}$\n\nDonc, $${n1}$ est un multiple de $${n2}$`;
+    } else {
+      correction = `$${n1}$ n'est pas dans la table de $${n2}$\n\nDonc, $${n1}$ n'est pas un multiple de $${n2}$`;
+    }
+  } else {
+    // "(n2) est-il un diviseur de (n1) ?"
+    question = `$${n2}$ est-il un diviseur de $${n1}$ ?`;
+    if (isTrue) {
+      correction = `On a : $${n1} = ${n2} \\times ${k}$\n\nDonc, $${n2}$ est un diviseur de $${n1}$`;
+    } else {
+      correction = `$${n1}$ n'est pas dans la table de $${n2}$\n\nDonc, $${n2}$ n'est pas un diviseur de $${n1}$`;
+    }
+  }
+
+  return { question, correction };
+};
+
+G[22] = () => {
+  // Nombres composés entre 6 et 144, pondérés selon le nombre de diviseurs
+  const candidates = [];
+  for (let n = 6; n <= 144; n++) {
+    const divs = [];
+    for (let i = 1; i <= n; i++) { if (n % i === 0) divs.push(i); }
+    if (divs.length >= 4) { // au moins 3 diviseurs autres que 1 et n
+      const weight = divs.length >= 10 ? 5 : divs.length >= 7 ? 3 : 1;
+      for (let w = 0; w < weight; w++) candidates.push({n, divs});
+    }
+  }
+
+  const small = candidates.filter(c => c.n <= 100);
+  const large = candidates.filter(c => c.n > 100);
+  const pool = Math.random() < 0.7 ? small : large;
+  const {n, divs} = pick(pool);
+
+  // Construire les paires de multiplication (a × b avec a <= b)
+  const pairs = [];
+  for (let i = 0; i < divs.length; i++) {
+    const a = divs[i], b = n / a;
+    if (a <= b) pairs.push([a, b]);
+  }
+
+  const multLines = pairs.map(([a, b]) => `$${n} = ${a} \\times ${b}$`).join('\n\n');
+  const divisorsList = divs.join(', ');
+
+  return {
+    question: `Donner la liste de tous les diviseurs de $${n}$`,
+    correction: `On cherche les multiplications d'entiers égales à $${n}$ :\n\n${multLines}\n\nDonc, les diviseurs de $${n}$ sont : $${divisorsList}$`
+  };
+};
+
+G[23] = () => {
+  const primesTo100 = [2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97];
+  const composites = [];
+  for (let i = 2; i <= 100; i++) {
+    if (!primesTo100.includes(i)) {
+      // Chercher la meilleure paire : deux facteurs < 10 si possible, sinon le plus petit diviseur
+      let bestA = null, bestB = null;
+      for (let j = 2; j <= Math.sqrt(i); j++) {
+        if (i % j === 0) {
+          const k = i / j;
+          if (j < 10 && k < 10) { bestA = j; bestB = k; break; } // paire idéale
+          if (bestA === null) { bestA = j; bestB = k; } // fallback : première paire trouvée
+        }
+      }
+      const divCount = [];
+      for (let j = 1; j <= i; j++) { if (i % j === 0) divCount.push(j); }
+      const weight = divCount.length <= 4 ? 4 : divCount.length <= 6 ? 2 : 1;
+      for (let w = 0; w < weight; w++) composites.push({n: i, a: bestA, b: bestB});
+    }
+  }
+
+  const isTrue = Math.random() < 0.5;
+  const def = `Un nombre premier est un nombre qui possède exactement deux diviseurs : $1$ et lui-même.`;
+
+  let n, justif, conclusion;
+
+  if (isTrue) {
+    n = pick(primesTo100);
+    justif = `Les seuls diviseurs de $${n}$ sont $1$ et $${n}$`;
+    conclusion = `Donc, $${n}$ est un nombre premier.`;
+  } else {
+    const c = pick(composites);
+    n = c.n;
+    const d = c.smallDiv;
+    justif = `On a : $${n} = ${c.a} \\times ${c.b}$`;
+    conclusion = `Donc, $${n}$ n'est pas un nombre premier.`;
+  }
+
+  return {
+    question: `$${n}$ est-il un nombre premier ? Justifier.`,
+    correction: `${def}\n\n${justif}\n\n${conclusion}`
+  };
+};
+
+G[24] = () => {
+  // Factorisation complète
+  const factorize = n => {
+    const f = [];
+    let t = n;
+    for (let p = 2; p <= t; p++) while (t % p === 0) { f.push(p); t /= p; }
+    return f;
+  };
+
+  // Nombre de diviseurs
+  const countDivs = n => {
+    let c = 0;
+    for (let i = 1; i <= n; i++) { if (n % i === 0) c++; }
+    return c;
+  };
+
+  // Construire les candidats
+  const smallPrimes = [2, 3, 5, 7, 11];
+  const hasOnlySmallPrimes = n => factorize(n).every(p => smallPrimes.includes(p));
+
+  const small = [], large = [];
+  for (let n = 10; n <= 150; n++) {
+    const factors = factorize(n);
+    if (factors.length >= 2 && countDivs(n) >= 5) {
+      const weight = (factors.length >= 5 ? 4 : factors.length >= 4 ? 3 : factors.length >= 3 ? 2 : 1)
+                   * (hasOnlySmallPrimes(n) ? 3 : 1);
+      for (let w = 0; w < weight; w++) (n <= 100 ? small : large).push(n);
+    }
+  }
+
+  const n = Math.random() < 0.7 ? pick(small) : pick(large);
+  const factors = factorize(n);
+
+  // Construire les étapes de décomposition progressive
+  // À chaque étape, on remplace le premier nombre non-premier par sa décomposition
+  const isPrime = x => { if (x < 2) return false; for (let i = 2; i <= Math.sqrt(x); i++) if (x % i === 0) return false; return true; };
+
+  const steps = [];
+  // État initial : [n]
+  let current = [n];
+  steps.push([...current]);
+
+  while (!current.every(isPrime)) {
+    // Trouver le premier nombre non-premier
+    const idx = current.findIndex(x => !isPrime(x));
+    const x = current[idx];
+    // Trouver le plus petit facteur premier de x
+    let p = 2;
+    while (x % p !== 0) p++;
+    const q = x / p;
+    // Remplacer x par [p, q]
+    current = [...current.slice(0, idx), p, q, ...current.slice(idx + 1)];
+    steps.push([...current]);
+  }
+
+  // Construire les lignes aligned
+  // 1ère ligne : n = steps[0] (= n seul, pas utile) → on part de steps[1]
+  const lines = steps.slice(1).map(s => `&= ${s.join(' \\times ')}`);
+  const aligned = `$$\\begin{aligned}\n  ${n} ${lines.join(' \\\\[3pt]\n  ')}\n\\end{aligned}$$`;
+
+  const finalProduct = factors.join(' \\times ');
+
+  return {
+    question: `Décomposer $${n}$ en produit de facteurs premiers.`,
+    correction: `On décompose chaque nombre en produit, jusqu'à n'obtenir que des nombres premiers :\n\n${aligned}\n\nDonc :\n\n$$${n} = ${finalProduct}$$`
+  };
+};
+
+const CHAPTERS = [
+  {num:1,title:"Nombres relatifs",skills:[[11,"Additionner/soustraire des nombres relatifs"],[12,"Multiplier deux nombres relatifs"],[13,"Diviser deux nombres relatifs"],[14,"Effectuer un calcul complexe de nombres relatifs"]]},
+  {num:2,title:"Arithmétique",skills:[[21,"Identifier si un nombre est multiple/diviseur d’un autre"],[22,"Déterminer la liste des diviseurs d’un nombre"],[23,"Reconnaitre un nombre premier"],[24,"Décomposer un nombre en produit de facteurs premiers"]]},
+];
+const ALL_SKILLS = CHAPTERS.flatMap(ch=>ch.skills.map(([code,name])=>({code,name})));
+
+// ── BUILD SIDEBAR ─────────────────────────────────────────────────────────────
+
+// ══ NOUVELLE INTERFACE (format « méthode par méthode ») ══
+const KEY='savoirfaire4_progress';
+let P={p:{},last:null};
+try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r&&r.p)P=r}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
+const $=id=>document.getElementById(id);
+const LBL={s:'Seul',a:'Avec aide',n:'À revoir'};
+const chOf=c=>CHAPTERS.find(x=>x.skills.some(k=>k[0]==c));
+const nameOf=c=>(ALL_SKILLS.find(s=>s.code==c)||{}).name;
+const hist=c=>(P.p[c]&&P.p[c].h)||[];
+const lastOf=c=>hist(c).slice(-1)[0]||'';
+const norm=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+
+$('nav').innerHTML=CHAPTERS.map(ch=>`<div class="ch" data-n="${ch.num}"><a class="ch-t" href="#c${ch.num}"><b>${ch.num}</b><span>${ch.title}</span><em></em></a><div class="sk">${ch.skills.map(([c,n])=>`<a class="sk-i" href="#${c}" data-code="${c}"><i class="dot"></i><span>${n}</span></a>`).join('')}</div></div>`).join('');
+
+function refreshSide(){
+  document.querySelectorAll('.sk-i').forEach(a=>{a.querySelector('.dot').className='dot '+lastOf(a.dataset.code)});
+  document.querySelectorAll('.ch').forEach(d=>{
+    const ch=CHAPTERS.find(c=>c.num==d.dataset.n);
+    d.querySelector('em').textContent=ch.skills.filter(k=>lastOf(k[0])=='s').length+'/'+ch.skills.length;
+  });
+}
+$('q-search').addEventListener('input',e=>{
+  const q=norm(e.target.value.trim());
+  document.querySelectorAll('.ch').forEach(d=>{
+    let any=false;
+    d.querySelectorAll('.sk-i').forEach(a=>{const m=!q||norm(a.textContent).includes(q);a.classList.toggle('hide',!m);if(m)any=true});
+    d.classList.toggle('hide',!any);
+    if(q)d.classList.toggle('open',any);
+  });
+});
+
+const row=(c,extra)=>{const l=lastOf(c);return `<a class="row" href="#${c}"><i class="dot ${l}"></i><span>${nameOf(c)}</span>${extra||''}<em class="chip ${l}" style="font-style:normal">${l?LBL[l]:'Pas encore fait'}</em></a>`};
+
+function vToday(){
+  const todo=ALL_SKILLS.filter(s=>['a','n'].includes(lastOf(s.code)));
+  const next=ALL_SKILLS.find(s=>!hist(s.code).length);
+  const dj=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+  let h=`<p class="crumb">${dj.charAt(0).toUpperCase()+dj.slice(1)}</p><h1>Aujourd’hui</h1><p class="lead">Choisis un savoir-faire, cherche sur papier, puis compare au corrigé et dis honnêtement si tu l’as réussi. Pas de points, pas de série à ne pas casser.</p>`;
+  if(P.last&&nameOf(P.last))h+=`<h2>Reprendre</h2><div class="list">${row(P.last,`<small>Ch. ${chOf(P.last).num}</small>`)}</div>`;
+  h+=`<h2>À retravailler</h2>`+(todo.length?'<div class="list">'+todo.slice(0,6).map(s=>row(s.code,`<small>Ch. ${chOf(s.code).num}</small>`)).join('')+'</div>':`<p class="empty">Rien pour l’instant. Les savoir-faire que tu réussis « avec aide » ou pas du tout apparaîtront ici.</p>`);
+  if(next)h+=`<h2>Une idée pour aujourd’hui</h2><div class="list">${row(next.code,`<small>Ch. ${chOf(next.code).num}</small>`)}</div>`;
+  h+=`<h2>Les chapitres</h2><div class="list">`+CHAPTERS.map(ch=>`<a class="row" href="#c${ch.num}"><code>${ch.num}</code><span>${ch.title}</span><small>${ch.skills.filter(k=>lastOf(k[0])=='s').length} / ${ch.skills.length} réussis seul</small></a>`).join('')+`</div>`;
+  h+=`<p class="note">Ta progression reste dans ce navigateur, sur cet appareil. Rien n’est envoyé nulle part.</p>`;
+  return h;
+}
+function vChapter(n){
+  const ch=CHAPTERS.find(c=>c.num==n);if(!ch)return vToday();
+  return `<p class="crumb"><a href="#aujourdhui">Aujourd’hui</a> / Chapitre ${ch.num}</p><h1>${ch.title}</h1><p class="lead">${ch.skills.length} savoir-faire. Chaque question est tirée au hasard : tu peux en refaire autant que tu veux.</p><h2>Savoir-faire</h2><div class="list">`+ch.skills.map(([c])=>row(c,`<code>${c}</code>`)).join('')+`</div>`;
+}
+
+let cur=null;
+function vSkill(code){
+  const ch=chOf(code);if(!ch)return vToday();
+  P.last=code;save();
+  const i=ALL_SKILLS.findIndex(s=>s.code==code);let pv=ALL_SKILLS[i-1],nx=ALL_SKILLS[i+1];if(pv&&chOf(pv.code)!==ch)pv=null;if(nx&&chOf(nx.code)!==ch)nx=null;
+  setTimeout(newQ,0);
+  return `<p class="crumb"><a href="#aujourdhui">Aujourd’hui</a> / <a href="#c${ch.num}">Chapitre ${ch.num} · ${ch.title}</a></p>
+  <h1>${nameOf(code)}</h1>
+  <div class="meta"><code>${code}</code><span id="hist"></span></div>
+  <div class="card">
+    <div class="pane"><div class="lab">Question</div><div id="question-text"></div></div>
+    <div id="ans"><div class="pane"><div class="lab ok">Corrigé</div><div id="answer-text"></div>
+      <div class="eval"><p>Tu l’as réussi ?</p><div class="opts"><button class="opt s" data-r="s">Seul</button><button class="opt a" data-r="a">Avec un peu d’aide</button><button class="opt n" data-r="n">Pas réussi</button></div><p id="done"></p></div></div></div>
+    <div class="actions"><button class="btn pri" id="show">Voir le corrigé</button><button class="btn push" id="next">Autre question →</button></div>
+  </div>
+  <div class="pn"><span>${pv?`<a href="#${pv.code}">← ${pv.name}</a>`:''}</span><span style="text-align:right">${nx?`<a href="#${nx.code}">${nx.name} →</a>`:''}</span></div>`;
+}
+function paintHist(){
+  const h=hist(cur.code).slice(-8);
+  $('hist').innerHTML=h.length?`Tes dernières réponses<span class="hist">${h.map(r=>`<i class="dot ${r}" title="${LBL[r]}"></i>`).join('')}</span>`:'Pas encore fait';
+}
+function newQ(){
+  const code=location.hash.slice(1);
+  cur={code,done:false};
+  $('ans').classList.remove('on');$('answer-text').innerHTML='';
+  $('show').style.display='';$('show').disabled=false;
+  $('next').classList.remove('pri');
+  document.querySelectorAll('.opt').forEach(b=>{b.disabled=false;b.classList.remove('sel')});
+  $('done').textContent='';
+  paintHist();
+  const gen=G[code];
+  if(!gen){$('question-text').innerHTML='<div class="error-box">Ce savoir-faire n’est pas encore disponible.</div>';$('show').disabled=true;return}
+  const {question,correction}=gen();
+  $('answer-text').dataset.raw=correction;
+  renderContent(question,$('question-text'));
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.id==='show'){const a=$('answer-text');renderContent(a.dataset.raw||'',a);$('ans').classList.add('on');t.style.display='none';$('ans').scrollIntoView({behavior:'smooth',block:'nearest'})}
+  else if(t.id==='next')newQ();
+  else if(t.classList.contains('opt')&&cur&&!cur.done){
+    cur.done=true;const r=t.dataset.r;
+    const e2=P.p[cur.code]||(P.p[cur.code]={h:[]});e2.h.push(r);e2.h=e2.h.slice(-30);save();
+    document.querySelectorAll('.opt').forEach(b=>{b.disabled=true;b.classList.toggle('sel',b===t)});
+    $('done').textContent='C’est noté. Tu retrouves ton historique en haut de la fiche.';
+    $('next').classList.add('pri');paintHist();refreshSide();
+  }
+});
+function randomSkill(){
+  const c=ALL_SKILLS.filter(s=>s.code!=(cur&&cur.code)&&G[s.code]);
+  location.hash=c[Math.floor(Math.random()*c.length)].code;
+}
+function route(){
+  const h=location.hash.slice(1);let html;
+  cur=null;
+  if(!h||h==='aujourdhui')html=vToday();
+  else if(/^c\d+$/.test(h))html=vChapter(+h.slice(1));
+  else html=vSkill(h);
+  $('view').innerHTML=html;window.scrollTo(0,0);
+  document.body.classList.remove('menu');
+  const sk=chOf(h),cn=/^c\d+$/.test(h)?+h.slice(1):sk&&sk.num;
+  $('nav-today').classList.toggle('on',!h||h==='aujourdhui');
+  document.querySelectorAll('.sk-i').forEach(a=>a.classList.toggle('on',a.dataset.code==h));
+  document.querySelectorAll('.ch').forEach(d=>{const on=d.dataset.n==cn;d.classList.toggle('open',on||d.classList.contains('open')&&!!$('q-search').value);d.querySelector('.ch-t').classList.toggle('on',on)});
+}
+window.addEventListener('hashchange',route);
+(function(){const d=new Date();$('date').textContent=String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')})();
+refreshSide();route();
+</script>
+</body>
+</html>
