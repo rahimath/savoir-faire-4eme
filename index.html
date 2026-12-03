@@ -42,7 +42,15 @@ code{font-family:'DM Mono',monospace;font-size:.72rem;color:var(--accent)}
 .nav-top{padding:0 12px}
 .nav-link{display:block;padding:9px 10px;border-radius:8px;font-size:.88rem;font-weight:500;color:var(--soft)}
 .nav-link:hover{background:var(--bg)}.nav-link.on{background:var(--accent-soft);color:var(--accent)}
-#q-search{margin:10px 12px 6px;width:calc(100% - 24px);padding:9px 12px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:.85rem;background:var(--bg)}
+#search-box{position:relative;margin:10px 12px 6px}
+#q-search{width:100%;padding:9px 34px 9px 12px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:.85rem;background:var(--bg);-webkit-appearance:none;appearance:none}
+#q-search::-webkit-search-cancel-button,#q-search::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
+#q-search::-ms-clear{display:none}
+#q-clear{display:none;position:absolute;right:5px;top:50%;transform:translateY(-50%);width:26px;height:26px;border:0;background:none;border-radius:6px;color:var(--soft);place-items:center}
+#q-clear:hover{background:rgba(0,0,0,.06);color:var(--ink)}
+#q-clear svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+#search-box.has #q-clear{display:grid}
+#no-res{display:none;padding:8px 22px}
 #q-search:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
 #nav{flex:1;overflow-y:auto;padding:6px 12px 16px}
 .ch-t{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:8px;font-size:.82rem;font-weight:500}
@@ -108,26 +116,65 @@ h2{font:500 .72rem 'DM Sans';text-transform:uppercase;letter-spacing:.09em;color
 .list .row:hover{border-color:var(--line);background:rgba(0,0,0,.02)}
 .list .chip{border:1px solid #e4e1d9}.list .chip.s{border-color:#c3e3d2}.list .chip.a{border-color:#f1dcae}.list .chip.n{border-color:#eec6bd}
 @media(min-width:821px){body.collapsed #side{transform:translateX(-100%)}body.collapsed main{margin-left:0}body.collapsed #collapse{left:14px}}
-@media(max-width:820px){#collapse{display:none}body.menu #collapse{display:grid}#scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.25);z-index:45}body.menu #scrim{display:block}body.menu{overflow:hidden}}
 @media(max-width:820px){
- #side{transform:translateX(-100%)}body.menu #side{transform:none;box-shadow:4px 0 24px rgba(0,0,0,.15)}
- #top{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:40;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 16px;margin-left:0}
- #top button{border:1px solid var(--line);background:var(--paper);border-radius:8px;width:36px;height:36px;font-size:1.1rem}
+ /* même bouton, même trajet que sur ordinateur */
+ #collapse{top:11px;left:14px}
+ body.menu #collapse{left:calc(var(--w) - 46px)}
+ /* voile qui s'assombrit / s'éclaircit progressivement */
+ #scrim{position:fixed;inset:0;background:rgba(0,0,0,.25);z-index:45;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .5s cubic-bezier(.4,0,.2,1),visibility 0s linear .5s}
+ body.menu #scrim{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .5s cubic-bezier(.4,0,.2,1),visibility 0s}
+ body.menu{overflow:hidden}
+}
+@media(max-width:820px){
+ #side{transform:translateX(-100%);box-shadow:0 0 0 rgba(0,0,0,0);transition:transform .5s cubic-bezier(.4,0,.2,1),box-shadow .5s cubic-bezier(.4,0,.2,1)}
+ body.menu #side{transform:none;box-shadow:4px 0 24px rgba(0,0,0,.15)}
+ .brand{padding-top:13px}
+ #top{display:flex;align-items:center;min-height:56px;position:sticky;top:0;z-index:40;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 16px 10px 58px;margin-left:0}
  main{margin-left:0;padding:26px 16px 60px}.pane{padding:24px 20px}.actions{padding:16px 20px}}
+
+/* recherche : résultats classés par pertinence */
+#nav{display:flex;flex-direction:column}#nav .ch{flex:none}
+.ch.open .sk{display:flex;flex-direction:column}
+
+/* réinitialisation */
+#reset{margin-left:auto;width:32px;height:32px;border:0;background:none;border-radius:8px;color:var(--soft);display:grid;place-items:center;transition:background .15s,color .15s}
+#reset:hover:not(:disabled){background:rgba(0,0,0,.06);color:var(--ink)}
+#reset:disabled{opacity:.35;cursor:default}
+#reset svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.btn.danger{background:var(--ko);border-color:var(--ko);color:#fff}
+.btn.danger:hover:not(:disabled){background:#9a3626}
+.modal{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.3);opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s linear .25s}
+.modal.on{opacity:1;visibility:visible;transition:opacity .25s,visibility 0s}
+.modal-box{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:22px;max-width:380px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,.18);transform:translateY(8px);transition:transform .25s}
+.modal.on .modal-box{transform:none}
+.modal-box h3{font:600 1.05rem Lora,serif;margin-bottom:8px}
+.modal-box p{color:var(--soft);font-size:.88rem;line-height:1.5;margin-bottom:18px}
+.m-actions{display:flex;gap:10px;justify-content:flex-end}
+#toast{position:fixed;left:50%;bottom:24px;z-index:110;transform:translate(-50%,10px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:.85rem;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+#toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
 </head>
 <body>
-<div id="top"><button onclick="document.body.classList.toggle('menu')" aria-label="Menu">☰</button><a href="#aujourdhui" style="font:600 1rem Lora,serif">Savoir-faire · 4ème</a></div>
+<div id="top"><a href="#aujourdhui" style="font:600 1rem Lora,serif">Savoir-faire · 4ème</a></div>
 <button id="collapse" onclick="document.body.classList.toggle(window.matchMedia('(max-width:820px)').matches?'menu':'collapsed')" aria-label="Afficher ou masquer le menu" title="Afficher / masquer le menu"><svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="3"/><line x1="9.5" y1="4.5" x2="9.5" y2="19.5"/></svg></button>
 <div id="scrim" onclick="document.body.classList.remove('menu')"></div>
 <aside id="side">
   <a class="brand" href="#aujourdhui"><span class="logo">4</span><b>Savoir-faire<small>4ème</small></b></a>
   <div class="nav-top"><a class="nav-link" id="nav-today" href="#aujourdhui"><span>Aujourd’hui</span><small id="date"></small></a></div>
-  <input id="q-search" type="search" placeholder="Chercher un savoir-faire…" autocomplete="off">
+  <div id="search-box"><input id="q-search" type="search" placeholder="Chercher un savoir-faire…" autocomplete="off" aria-label="Chercher un savoir-faire"><button id="q-clear" type="button" aria-label="Effacer la recherche"><svg viewBox="0 0 24 24"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg></button></div>
   <div id="nav"></div>
+  <p id="no-res" class="empty">Aucun savoir-faire trouvé. Essaie un autre mot.</p>
   <div class="side-foot"><button class="btn wide" onclick="randomSkill()">Au hasard</button></div>
 </aside>
 <main><div id="view"></div></main>
+<div class="modal" id="modal" aria-hidden="true">
+  <div class="modal-box" role="alertdialog" aria-modal="true" aria-labelledby="m-title" aria-describedby="m-text">
+    <h3 id="m-title">Effacer tes réponses ?</h3>
+    <p id="m-text"></p>
+    <div class="m-actions"><button class="btn" id="m-cancel" type="button">Annuler</button><button class="btn danger" id="m-ok" type="button">Effacer</button></div>
+  </div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
 <script>
 
 // ── KATEX RENDER ─────────────────────────────────────────────────────────────
@@ -302,6 +349,234 @@ function makeTriangleSVG(A, B, C, labels) {
   return svg;
 }
 
+// Outils pour les générateurs de symétrie G[21] à G[24] (à coller AVANT « const G = {}; »)
+const SYM_INK = '#1a1714', SYM_RED = '#c0392b', SYM_AXIS = '#2f3fc4';
+const SYM_GRID = '#ddd8cf', SYM_FILL = '#f1ede4', SYM_FILL_RED = '#f3bcb3';
+const SYM_FILL_OPACITY = 0.5;   // transparence du fond des figures, beige et rouge (le contour reste opaque)
+const SYM_COLS = 14, SYM_ROWS = 12, SYM_CELL = 24, SYM_MARGIN = 16;
+const symPx = v => SYM_MARGIN + v * SYM_CELL;
+
+function symGridSVG(extra) {
+  const W = SYM_COLS * SYM_CELL + 2 * SYM_MARGIN, H = SYM_ROWS * SYM_CELL + 2 * SYM_MARGIN;
+  let g = '';
+  for (let i = 0; i <= SYM_COLS; i++) g += `<line x1="${symPx(i)}" y1="${symPx(0)}" x2="${symPx(i)}" y2="${symPx(SYM_ROWS)}" stroke="${SYM_GRID}" stroke-width="0.8"/>`;
+  for (let j = 0; j <= SYM_ROWS; j++) g += `<line x1="${symPx(0)}" y1="${symPx(j)}" x2="${symPx(SYM_COLS)}" y2="${symPx(j)}" stroke="${SYM_GRID}" stroke-width="0.8"/>`;
+  return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:420px;display:block;margin:6px auto;">${g}${extra}</svg>`;
+}
+
+function symPolygonSVG(pts, stroke, fill) {
+  return `<polygon points="${pts.map(p => `${symPx(p[0])},${symPx(p[1])}`).join(' ')}" fill="${fill}" fill-opacity="${SYM_FILL_OPACITY}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/>`;
+}
+
+// Croix (×) rouge pour marquer le centre de symétrie
+function symCrossSVG(cx, cy) {
+  const d = 4.5;
+  return `<line x1="${cx - d}" y1="${cy - d}" x2="${cx + d}" y2="${cy + d}" stroke="${SYM_RED}" stroke-width="2" stroke-linecap="round"/>`
+    + `<line x1="${cx - d}" y1="${cy + d}" x2="${cx + d}" y2="${cy - d}" stroke="${SYM_RED}" stroke-width="2" stroke-linecap="round"/>`;
+}
+
+// Codage des côtés de même longueur : 1 trait, puis 2 traits, puis 3 traits pour chaque groupe de côtés égaux
+function symTicksSVG(poly) {
+  const n = poly.length, groups = [];
+  poly.forEach((p, i) => {
+    const q = poly[(i + 1) % n], len = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    const g = groups.find(g => Math.abs(g.len - len) < 1e-6);
+    if (g) g.sides.push([p, q, len]); else groups.push({ len, sides: [[p, q, len]] });
+  });
+  let out = '';
+  groups.filter(g => g.sides.length >= 2).forEach((g, gi) => {
+    const count = gi + 1;
+    g.sides.forEach(([p, q, len]) => {
+      const mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2, dx = (q[0] - p[0]) / len, dy = (q[1] - p[1]) / len;
+      for (let c = 0; c < count; c++) {
+        const off = (c - (count - 1) / 2) * 5, cx = mx + dx * off, cy = my + dy * off;
+        out += `<line x1="${(cx + dy * 5).toFixed(1)}" y1="${(cy - dx * 5).toFixed(1)}" x2="${(cx - dy * 5).toFixed(1)}" y2="${(cy + dx * 5).toFixed(1)}" stroke="${SYM_INK}" stroke-width="1.6"/>`;
+      }
+    });
+  });
+  return out;
+}
+
+function symLabelsSVG(pts, names, color) {
+  const cx = pts.reduce((s, p) => s + p[0], 0) / pts.length;
+  const cy = pts.reduce((s, p) => s + p[1], 0) / pts.length;
+  return pts.map((p, i) => {
+    const dx = p[0] - cx, dy = p[1] - cy, n = Math.hypot(dx, dy) || 1;
+    const lx = symPx(p[0]) + dx / n * 12, ly = symPx(p[1]) + dy / n * 12;
+    return `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-family="Lora,serif" font-size="13" font-style="italic" font-weight="600" fill="${color}">${names[i]}</text>`;
+  }).join('');
+}
+
+function symDashedSVG(p, q) {
+  return `<line x1="${symPx(p[0])}" y1="${symPx(p[1])}" x2="${symPx(q[0])}" y2="${symPx(q[1])}" stroke="#8a857b" stroke-width="1" stroke-dasharray="3,3"/>`;
+}
+
+// Axe (d) : 'v' (verticale x = a), 'h' (horizontale y = a), 'd' (diagonale des carreaux y = x + a)
+function symAxisSVG(kind, a) {
+  const line = (x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${SYM_AXIS}" stroke-width="2"/>`;
+  // étiquette (d) avec un liseré blanc derrière pour rester lisible sur le quadrillage
+  const label = (x, y, anchor) => {
+    const at = `x="${x}" y="${y}" text-anchor="${anchor}" font-family="Lora,serif" font-size="13" font-style="italic"`;
+    return `<text ${at} fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round">(d)</text><text ${at} fill="${SYM_AXIS}">(d)</text>`;
+  };
+  if (kind === 'v') {
+    return line(symPx(a), symPx(0) - 8, symPx(a), symPx(SYM_ROWS) + 8) + label(symPx(a) + 6, symPx(0) - 2, 'start');
+  }
+  if (kind === 'h') {
+    return line(symPx(0) - 8, symPx(a), symPx(SYM_COLS) + 8, symPx(a)) + label(symPx(SYM_COLS) - 4, symPx(a) - 6, 'end');
+  }
+  const xs = [];
+  for (let x = 0; x <= SYM_COLS; x++) if (x + a >= 0 && x + a <= SYM_ROWS) xs.push(x);
+  const x1 = xs[0], x2 = xs[xs.length - 1];
+  return line(symPx(x1) - 5, symPx(x1 + a) - 5, symPx(x2) + 5, symPx(x2 + a) + 5) + label(symPx(x1) + 8, symPx(x1 + a) + 16, 'start');
+}
+
+// Polygone « propre » : aire suffisante, pas de sommets alignés, pas d'arêtes qui se croisent
+function symValidPolygon(pts) {
+  const n = pts.length;
+  const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  let area = 0;
+  for (let i = 0; i < n; i++) area += pts[i][0] * pts[(i + 1) % n][1] - pts[(i + 1) % n][0] * pts[i][1];
+  if (Math.abs(area) / 2 < 4) return false;
+  for (let i = 0; i < n; i++) if (cross(pts[i], pts[(i + 1) % n], pts[(i + 2) % n]) === 0) return false;
+  const inter = (p1, p2, p3, p4) => {
+    const d1 = cross(p3, p4, p1), d2 = cross(p3, p4, p2), d3 = cross(p1, p2, p3), d4 = cross(p1, p2, p4);
+    return ((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0));
+  };
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+    if (j === i + 1 || (i === 0 && j === n - 1)) continue;
+    if (inter(pts[i], pts[(i + 1) % n], pts[j], pts[(j + 1) % n])) return false;
+  }
+  return true;
+}
+
+// n points tirés par sample() (qui renvoie [x, y] ou null), rangés autour de leur centre pour former un polygone
+function symRandomPolygon(n, sample) {
+  for (let t = 0; t < 300; t++) {
+    const pts = [];
+    for (let g = 0; g < 300 && pts.length < n; g++) {
+      const p = sample();
+      if (p && !pts.some(q => q[0] === p[0] && q[1] === p[1])) pts.push(p);
+    }
+    if (pts.length < n) continue;
+    const cx = pts.reduce((s, p) => s + p[0], 0) / n, cy = pts.reduce((s, p) => s + p[1], 0) / n;
+    pts.sort((a, b) => Math.atan2(a[1] - cy, a[0] - cx) - Math.atan2(b[1] - cy, b[0] - cx));
+    if (symValidPolygon(pts)) return pts;
+  }
+  return null;
+}
+
+// Polygone régulier centré en (0 ; 0) avec ses axes de symétrie
+function symRegular(n, R, start) {
+  const ang = k => (start + k * 360 / n) * Math.PI / 180;
+  const poly = [], axes = [];
+  for (let k = 0; k < n; k++) poly.push([R * Math.cos(ang(k)), R * Math.sin(ang(k))]);
+  const apo = R * Math.cos(Math.PI / n);
+  const line = (a, l1, l2) => [l1 * Math.cos(a), l1 * Math.sin(a), -l2 * Math.cos(a), -l2 * Math.sin(a)];
+  if (n % 2 === 1) {
+    for (let k = 0; k < n; k++) axes.push(line(ang(k), R + 12, apo + 12));
+  } else {
+    for (let k = 0; k < n / 2; k++) axes.push(line(ang(k), R + 12, R + 12));
+    for (let k = 0; k < n / 2; k++) axes.push(line(ang(k) + Math.PI / n, apo + 12, apo + 12));
+  }
+  return { poly, axes };
+}
+
+// Figures usuelles (axes : -1 = une infinité) pour G[23] et G[24]
+const SYM_FIGURES = [
+  { nom: 'un carré', axes: 4, centre: true,
+    make: () => { const R = rand(55, 75); return symRegular(4, R, -45); },
+    descAxes: "Les 4 axes de symétrie d'un carré sont : les 2 diagonales et les 2 médiatrices des côtés opposés.",
+    descCentre: "Le centre de symétrie d'un carré est le point d'intersection de ses diagonales." },
+  { nom: 'un rectangle (non carré)', axes: 2, centre: true,
+    make: () => { const a = rand(55, 75), b = rand(30, 40);
+      return { poly: [[-a, -b], [a, -b], [a, b], [-a, b]], axes: [[0, -b - 12, 0, b + 12], [-a - 12, 0, a + 12, 0]] }; },
+    descAxes: "Les 2 axes de symétrie d'un rectangle sont les médiatrices des côtés opposés (les droites passant par les milieux des côtés opposés).",
+    descCentre: "Le centre de symétrie d'un rectangle est le point d'intersection de ses diagonales." },
+  { nom: 'un losange (non carré)', axes: 2, centre: true,
+    make: () => { const a = rand(55, 80), b = rand(30, 40);
+      return { poly: [[0, -b], [a, 0], [0, b], [-a, 0]], axes: [[0, -b - 12, 0, b + 12], [-a - 12, 0, a + 12, 0]] }; },
+    descAxes: "Les 2 axes de symétrie d'un losange sont ses deux diagonales.",
+    descCentre: "Le centre de symétrie d'un losange est le point d'intersection de ses diagonales." },
+  { nom: 'un parallélogramme (ni rectangle, ni losange)', axes: 0, centre: true,
+    make: () => {
+      for (let t = 0; t < 500; t++) {
+        const w = rand(90, 130), h = rand(50, 70), s = rand(15, 25);
+        if (Math.abs(w - Math.hypot(2 * s, h)) < 15) continue;
+        return { poly: [[-w / 2 + s, -h / 2], [w / 2 + s, -h / 2], [w / 2 - s, h / 2], [-w / 2 - s, h / 2]], axes: [] };
+      }
+      return { poly: [[-30, -30], [90, -30], [30, 30], [-90, 30]], axes: [] };
+    },
+    descAxes: "Un parallélogramme quelconque n'a aucun axe de symétrie.",
+    descCentre: "Le centre de symétrie d'un parallélogramme est le point d'intersection de ses diagonales." },
+  { nom: 'un cercle', axes: -1, centre: true,
+    make: () => { const r = rand(45, 60), l = r + 12, c = l * Math.SQRT1_2;
+      return { r, axes: [[0, -l, 0, l], [-l, 0, l, 0], [-c, -c, c, c], [-c, c, c, -c]] }; },
+    descAxes: "Un cercle possède une infinité d'axes de symétrie : tous les diamètres sont des axes de symétrie.",
+    descCentre: "Le centre de symétrie d'un cercle est son centre." },
+  { nom: 'un hexagone régulier', axes: 6, centre: true,
+    make: () => symRegular(6, rand(55, 70), pick([-90, 0])),
+    descAxes: "Les 6 axes de symétrie d'un hexagone régulier sont : 3 droites passant par deux sommets opposés et 3 droites passant par les milieux de deux côtés opposés.",
+    descCentre: "Le centre de symétrie d'un hexagone régulier est son centre, c'est-à-dire le point d'intersection de ses grandes diagonales." },
+  { nom: 'un triangle équilatéral', axes: 3, centre: false,
+    make: () => symRegular(3, rand(55, 70), pick([-90, 90])),
+    descAxes: "Les 3 axes de symétrie d'un triangle équilatéral sont les 3 médiatrices (qui sont aussi les hauteurs et les médianes).",
+    descCentre: "Un triangle équilatéral n'admet pas de centre de symétrie (attention, il ne faut pas confondre avec le centre du cercle inscrit ou circonscrit)." },
+  { nom: 'un triangle isocèle (non équilatéral)', axes: 1, centre: false,
+    make: () => {
+      for (let t = 0; t < 500; t++) {
+        const B = rand(70, 110), H = rand(70, 110);
+        if (Math.abs(H - 0.866 * B) < 15) continue;
+        return { poly: [[0, -H / 2], [B / 2, H / 2], [-B / 2, H / 2]], axes: [[0, -H / 2 - 12, 0, H / 2 + 12]] };
+      }
+      return { poly: [[0, -45], [30, 45], [-30, 45]], axes: [[0, -57, 0, 57]] };
+    },
+    descAxes: "L'unique axe de symétrie d'un triangle isocèle est la médiatrice de la base (le côté non égal aux deux autres).",
+    descCentre: "Un triangle n'admet pas de centre de symétrie." },
+  { nom: 'un triangle quelconque', axes: 0, centre: false,
+    make: () => {
+      const d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+      for (let t = 0; t < 500; t++) {
+        const P = [[-rand(50, 80), rand(20, 45)], [rand(40, 80), rand(25, 45)], [rand(-25, 25), -rand(40, 55)]];
+        const s = [d(P[0], P[1]), d(P[1], P[2]), d(P[2], P[0])];
+        if (Math.abs(s[0] - s[1]) >= 15 && Math.abs(s[1] - s[2]) >= 15 && Math.abs(s[2] - s[0]) >= 15) return { poly: P, axes: [] };
+      }
+      return { poly: [[-70, 30], [60, 40], [10, -50]], axes: [] };
+    },
+    descAxes: "Un triangle quelconque n'a aucun axe de symétrie.",
+    descCentre: "Un triangle n'admet pas de centre de symétrie." },
+  { nom: 'un trapèze isocèle (non rectangle)', axes: 1, centre: false,
+    make: () => { const t = rand(25, 38), u = rand(55, 72), H = rand(55, 75);
+      return { poly: [[-t, -H / 2], [t, -H / 2], [u, H / 2], [-u, H / 2]], axes: [[0, -H / 2 - 12, 0, H / 2 + 12]] }; },
+    descAxes: "Un trapèze isocèle possède un seul axe de symétrie : la médiatrice des deux bases parallèles.",
+    descCentre: "Un trapèze isocèle n'admet pas de centre de symétrie." },
+  { nom: 'un pentagone régulier', axes: 5, centre: false,
+    make: () => symRegular(5, rand(55, 70), -90),
+    descAxes: "Les 5 axes de symétrie d'un pentagone régulier passent chacun par un sommet et par le milieu du côté opposé.",
+    descCentre: "Un pentagone régulier n'admet pas de centre de symétrie (un polygone régulier n'en a que s'il a un nombre pair de côtés)." },
+];
+
+// Dessin d'une figure (mode : 'plain', 'axes' pour tracer les axes, 'centre' pour marquer le centre O)
+function symFigureSVG(f, rot, mode) {
+  let body = f.poly
+    ? `<polygon points="${f.poly.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ')}" fill="${SYM_FILL}" fill-opacity="${SYM_FILL_OPACITY}" stroke="${SYM_INK}" stroke-width="2.2" stroke-linejoin="round"/>`
+    : `<circle cx="0" cy="0" r="${f.r}" fill="${SYM_FILL}" fill-opacity="${SYM_FILL_OPACITY}" stroke="${SYM_INK}" stroke-width="2.2"/>`;
+  if (mode === 'axes') {
+    body += f.axes.map(a => `<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${a[2].toFixed(1)}" y2="${a[3].toFixed(1)}" stroke="${SYM_RED}" stroke-width="1.6" stroke-dasharray="6,4"/>`).join('');
+  }
+  if (f.poly) body += symTicksSVG(f.poly);   // codage des côtés égaux, dessiné par-dessus les axes pour rester visible
+  const marks = mode === 'centre'
+    ? symCrossSVG(180, 150) + `<text x="190" y="139" font-family="Lora,serif" font-size="14" font-style="italic" font-weight="600" fill="${SYM_RED}">O</text>`
+    : '';
+  // Zone de dessin ajustée à la figure (même largeur, donc même taille de figure) : peu de blanc au-dessus et en dessous
+  const th = rot * Math.PI / 180, sn = Math.sin(th), cs = Math.cos(th);
+  const pts = f.poly ? f.poly.slice() : [[0, -f.r], [0, f.r]];
+  if (mode === 'axes') f.axes.forEach(a => pts.push([a[0], a[1]], [a[2], a[3]]));
+  const ys = pts.map(p => 150 + 1.25 * (p[0] * sn + p[1] * cs));
+  const pad = 20, y0 = Math.min(...ys) - pad, y1 = Math.max(...ys) + pad;
+  return `<svg viewBox="0 ${y0.toFixed(1)} 360 ${(y1 - y0).toFixed(1)}" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:400px;display:block;margin:4px auto;"><g transform="translate(180 150) scale(1.25) rotate(${rot})">${body}</g>${marks}</svg>`;
+}
+
 // ── GENERATORS ────────────────────────────────────────────────────────────────
 // Each returns { question:string, correction:string }
 // Both are pure Markdown+LaTeX strings, no API needed.
@@ -464,55 +739,77 @@ G[14] = () => {
 };
 
 G[21] = () => {
-  const qType = pick([1, 2]);
-  const isTrue = Math.random() < 0.5;
-
   const n2 = rand(3, 12);
   const k = rand(3, 12);
   const trueN1 = n2 * k;
-  const offset = pick([1, -1, 2, -2]);
-  const falseN1 = trueN1 + offset;
-  const n1 = isTrue ? trueN1 : falseN1;
+
+  // 1 : « multiple » | 2 : « diviseur » | 3 : « divise » | 4 : sens inversé (la réponse est alors toujours non)
+  const qType = Math.random() < 0.15 ? 4 : pick([1, 2, 3]);
+  const isTrue = Math.random() < 0.58;
 
   let question, correction;
 
+  if (qType === 4) {
+    if (Math.random() < 0.5) {
+      question = `$${n2}$ est-il un multiple de $${trueN1}$ ?`;
+      correction = `On a : $${trueN1} = ${n2} \\times ${k}$, donc c'est $${trueN1}$ qui est un multiple de $${n2}$.\n\n$${n2}$ est plus petit que $${trueN1}$ : ce n'est pas un multiple de $${trueN1}$ (les multiples non nuls de $${trueN1}$ sont $${trueN1}$, $${2 * trueN1}$, $${3 * trueN1}$, ...).\n\nDonc, $${n2}$ n'est pas un multiple de $${trueN1}$`;
+    } else {
+      question = `$${trueN1}$ est-il un diviseur de $${n2}$ ?`;
+      correction = `On a : $${trueN1} = ${n2} \\times ${k}$, donc c'est $${n2}$ qui est un diviseur de $${trueN1}$.\n\n$${trueN1}$ est plus grand que $${n2}$ : il ne peut pas être un diviseur de $${n2}$ (un diviseur d'un nombre positif est plus petit que ce nombre).\n\nDonc, $${trueN1}$ n'est pas un diviseur de $${n2}$`;
+    }
+    return { question, correction };
+  }
+
+  // Si la réponse est non : un nombre qui n'est pas dans la table de n2 (parfois tout près d'un multiple, parfois plus loin)
+  const miss = Math.random() < 0.5 ? pick([1, 2]) : rand(1, n2 - 1);
+  const n1 = isTrue ? trueN1 : trueN1 + (Math.random() < 0.5 ? miss : -miss);
+
+  const qt = Math.floor(n1 / n2);
+  const encadrement = `Les multiples de $${n2}$ les plus proches de $${n1}$ sont $${n2 * qt} = ${n2} \\times ${qt}$ et $${n2 * (qt + 1)} = ${n2} \\times ${qt + 1}$ : $${n1}$ n'est pas dans la table de $${n2}$`;
+  const preuve = isTrue ? `On a : $${n1} = ${n2} \\times ${k}$` : encadrement;
+
   if (qType === 1) {
-    // "(n1) est-il un multiple de (n2) ?"
     question = `$${n1}$ est-il un multiple de $${n2}$ ?`;
-    if (isTrue) {
-      correction = `On a : $${n1} = ${n2} \\times ${k}$\n\nDonc, $${n1}$ est un multiple de $${n2}$`;
-    } else {
-      correction = `$${n1}$ n'est pas dans la table de $${n2}$\n\nDonc, $${n1}$ n'est pas un multiple de $${n2}$`;
-    }
-  } else {
-    // "(n2) est-il un diviseur de (n1) ?"
+    correction = `${preuve}\n\nDonc, $${n1}$ ${isTrue ? 'est' : "n'est pas"} un multiple de $${n2}$`;
+  } else if (qType === 2) {
     question = `$${n2}$ est-il un diviseur de $${n1}$ ?`;
-    if (isTrue) {
-      correction = `On a : $${n1} = ${n2} \\times ${k}$\n\nDonc, $${n2}$ est un diviseur de $${n1}$`;
-    } else {
-      correction = `$${n1}$ n'est pas dans la table de $${n2}$\n\nDonc, $${n2}$ n'est pas un diviseur de $${n1}$`;
-    }
+    correction = `${preuve}\n\nDonc, $${n2}$ ${isTrue ? 'est' : "n'est pas"} un diviseur de $${n1}$`;
+  } else {
+    question = `$${n2}$ divise-t-il $${n1}$ ?`;
+    correction = `${preuve}\n\nDonc, $${n2}$ ${isTrue ? 'divise' : 'ne divise pas'} $${n1}$`;
   }
 
   return { question, correction };
 };
 
 G[22] = () => {
-  // Nombres composés entre 6 et 144, pondérés selon le nombre de diviseurs
-  const candidates = [];
-  for (let n = 6; n <= 144; n++) {
-    const divs = [];
-    for (let i = 1; i <= n; i++) { if (n % i === 0) divs.push(i); }
-    if (divs.length >= 4) { // au moins 3 diviseurs autres que 1 et n
-      const weight = divs.length >= 10 ? 5 : divs.length >= 7 ? 3 : 1;
-      for (let w = 0; w < weight; w++) candidates.push({n, divs});
-    }
-  }
+  const divisorsOf = m => {
+    const d = [];
+    for (let i = 1; i <= m; i++) { if (m % i === 0) d.push(i); }
+    return d;
+  };
 
-  const small = candidates.filter(c => c.n <= 100);
-  const large = candidates.filter(c => c.n > 100);
-  const pool = Math.random() < 0.7 ? small : large;
-  const {n, divs} = pick(pool);
+  let n, divs;
+  if (Math.random() < 0.1) {
+    // Environ 1 question sur 10 : un nombre premier ou le carré d'un nombre premier (peu de diviseurs)
+    n = pick([7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 9, 25, 49]);
+    divs = divisorsOf(n);
+  } else {
+    // Nombres composés entre 6 et 144 (au moins 4 diviseurs), pondérés selon leur nombre de diviseurs
+    const candidates = [];
+    for (let m = 6; m <= 144; m++) {
+      const d = divisorsOf(m);
+      if (d.length >= 4) {
+        const weight = d.length >= 10 ? 3 : d.length >= 6 ? 2 : 1;
+        for (let w = 0; w < weight; w++) candidates.push({ n: m, divs: d });
+      }
+    }
+    const small = candidates.filter(c => c.n <= 100);
+    const large = candidates.filter(c => c.n > 100);
+    const chosen = pick(Math.random() < 0.7 ? small : large);
+    n = chosen.n;
+    divs = chosen.divs;
+  }
 
   // Construire les paires de multiplication (a × b avec a <= b)
   const pairs = [];
@@ -672,15 +969,82 @@ function refreshSide(){
     d.querySelector('em').textContent=ch.skills.filter(k=>lastOf(k[0])=='s').length+'/'+ch.skills.length;
   });
 }
-$('q-search').addEventListener('input',e=>{
-  const q=norm(e.target.value.trim());
-  document.querySelectorAll('.ch').forEach(d=>{
-    let any=false;
-    d.querySelectorAll('.sk-i').forEach(a=>{const m=!q||norm(a.textContent).includes(q);a.classList.toggle('hide',!m);if(m)any=true});
-    d.classList.toggle('hide',!any);
-    if(q)d.classList.toggle('open',any);
+// ── RECHERCHE « large » : mots-clés indépendants, sans accents, pluriels et fautes tolérés ──
+const STOP=new Set('de des du d un une le la les l et ou a au aux en par pour avec sans sur dans qui que ce cet cette est sont'.split(' '));
+// Mots-clés supplémentaires par savoir-faire (facultatif : sert à élargir la recherche)
+const KW={
+  11:'division diviser euclidienne quotient reste',
+  12:'multiple multiples diviseur divise divisible',
+  13:'diviseur diviseurs liste lister',
+  14:'divisibilité divisible diviser critère critères',
+  21:'symétrie symétrique axiale axe construire',
+  22:'symétrie symétrique centrale centre construire',
+  23:'symétrie symétrique axe axes identifier',
+  24:'symétrie symétrique centre identifier',
+};
+const toks=t=>norm(t).split(/[^a-z0-9]+/).filter(Boolean);
+const stem=w=>w.length>3?w.replace(/[sx]$/,''):w;
+function lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+function wScore(t,w){
+  if(/^\d+$/.test(t))return w.startsWith(t)?1:0;
+  const a=stem(t),b=stem(w);
+  if(a===b)return 1;
+  if(a.length>=2&&b.startsWith(a))return .9;                 // début de mot (frappe en cours)
+  if(a.length>=4&&b.includes(a))return .7;                   // à l'intérieur d'un mot
+  let k=0;const L=Math.min(a.length,b.length);while(k<L&&a[k]===b[k])k++;
+  if(k>=5&&k>=.7*L)return .6;                                // même racine (symétrie / symétrique)
+  if(a.length>=5&&b.length>=4&&lev(a,b)<=1)return .6;        // faute de frappe
+  if(a.length>=7&&lev(a,b)<=2)return .5;
+  return 0;
+}
+let IDX=null;
+function buildIdx(){
+  IDX=[...document.querySelectorAll('.sk-i')].map(el=>{
+    const code=el.dataset.code,ch=chOf(code);
+    return {el,fields:[[toks(el.textContent),1],[toks(KW[code]||''),.85],[toks(ch.title+' chapitre '+ch.num+' '+code),.6]],ch:ch.num};
   });
-});
+}
+function scoreOf(terms,fields){
+  let sum=0,hit=0;
+  for(const t of terms){
+    let best=0;
+    for(const [ws,wt] of fields)for(const w of ws){const v=wScore(t,w)*wt;if(v>best)best=v}
+    sum+=best;if(best>0)hit++;
+  }
+  return hit?sum+(terms.length>1&&hit===terms.length?1:0):0;
+}
+function runSearch(){
+  const input=$('q-search'),raw=input.value.trim();
+  $('search-box').classList.toggle('has',!!input.value);
+  if(!IDX)buildIdx();
+  const chs=[...document.querySelectorAll('.ch')];
+  if(!raw){
+    IDX.forEach(x=>{x.el.classList.remove('hide');x.el.style.order=''});
+    const h=location.hash.slice(1),sk=chOf(h),cn=/^c\d+$/.test(h)?+h.slice(1):sk&&sk.num;
+    chs.forEach(d=>{d.classList.remove('hide');d.style.order='';d.classList.toggle('open',d.dataset.n==cn)});
+    $('no-res').style.display='';
+    return;
+  }
+  let terms=toks(raw);
+  const useful=terms.filter(t=>!STOP.has(t));
+  if(useful.length)terms=useful;
+  const best={};let any=false;
+  IDX.forEach(x=>{
+    const sc=scoreOf(terms,x.fields);
+    x.el.classList.toggle('hide',!sc);
+    x.el.style.order=sc?-Math.round(sc*100):'';
+    if(sc){any=true;best[x.ch]=Math.max(best[x.ch]||0,sc)}
+  });
+  chs.forEach(d=>{
+    const sc=best[d.dataset.n]||0;
+    d.classList.toggle('hide',!sc);d.classList.toggle('open',!!sc);
+    d.style.order=sc?-Math.round(sc*100):'';
+  });
+  $('no-res').style.display=any?'':'block';
+}
+$('q-search').addEventListener('input',runSearch);
+$('q-search').addEventListener('keydown',e=>{if(e.key==='Escape'&&e.target.value){e.target.value='';runSearch()}});
+$('q-clear').addEventListener('click',()=>{const i=$('q-search');i.value='';runSearch();i.focus()});
 
 const row=(c,extra)=>{const l=lastOf(c);return `<a class="row" href="#${c}"><i class="dot ${l}"></i><span>${nameOf(c)}</span>${extra||''}<em class="chip ${l}" style="font-style:normal">${l?LBL[l]:'Pas encore fait'}</em></a>`};
 
@@ -709,7 +1073,7 @@ function vSkill(code){
   setTimeout(newQ,0);
   return `<p class="crumb"><a href="#aujourdhui">Aujourd’hui</a> / <a href="#c${ch.num}">Chapitre ${ch.num} · ${ch.title}</a></p>
   <h1>${nameOf(code)}</h1>
-  <div class="meta"><code>${code}</code><span id="hist"></span></div>
+  <div class="meta"><code>${code}</code><span id="hist"></span><button id="reset" type="button" disabled aria-label="Effacer mes réponses" title="Effacer mes réponses"><svg viewBox="0 0 24 24"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg></button></div>
   <div class="card">
     <div class="pane"><div class="lab">Question</div><div id="question-text"></div></div>
     <div id="ans"><div class="pane"><div class="lab ok">Corrigé</div><div id="answer-text"></div>
@@ -720,6 +1084,7 @@ function vSkill(code){
 }
 function paintHist(){
   const h=hist(cur.code).slice(-8);
+  const rb=$('reset');if(rb)rb.disabled=!hist(cur.code).length;
   $('hist').innerHTML=h.length?`Tes dernières réponses<span class="hist">${h.map(r=>`<i class="dot ${r}" title="${LBL[r]}"></i>`).join('')}</span>`:'Pas encore fait';
 }
 function newQ(){
@@ -741,6 +1106,9 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
   if(t.id==='show'){const a=$('answer-text');renderContent(a.dataset.raw||'',a);$('ans').classList.add('on');t.style.display='none';$('ans').scrollIntoView({behavior:'smooth',block:'nearest'})}
   else if(t.id==='next')newQ();
+  else if(t.id==='reset'&&cur)openModal();
+  else if(t.id==='m-cancel')closeModal();
+  else if(t.id==='m-ok')doReset();
   else if(t.classList.contains('opt')&&cur&&!cur.done){
     cur.done=true;const r=t.dataset.r;
     const e2=P.p[cur.code]||(P.p[cur.code]={h:[]});e2.h.push(r);e2.h=e2.h.slice(-30);save();
@@ -749,13 +1117,35 @@ document.addEventListener('click',e=>{
     $('next').classList.add('pri');paintHist();refreshSide();
   }
 });
+// ── RÉINITIALISATION d'un savoir-faire (avec confirmation) ──
+let toastT;
+function showToast(msg){const t=$('toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2400)}
+function openModal(){
+  if(!cur)return;const n=hist(cur.code).length;if(!n)return;
+  $('m-text').textContent=`Tes ${n} réponse${n>1?'s':''} enregistrée${n>1?'s':''} pour ce savoir-faire ${n>1?'vont être supprimées':'va être supprimée'}. Cette action est définitive.`;
+  $('modal').classList.add('on');$('modal').setAttribute('aria-hidden','false');
+  $('m-cancel').focus();
+}
+function closeModal(){
+  const m=$('modal');if(!m||!m.classList.contains('on'))return;
+  m.classList.remove('on');m.setAttribute('aria-hidden','true');
+  const r=$('reset');if(r&&!r.disabled)r.focus();
+}
+function doReset(){
+  if(!cur)return closeModal();
+  delete P.p[cur.code];save();
+  closeModal();refreshSide();newQ();
+  showToast('Réponses effacées');
+}
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
 function randomSkill(){
   const c=ALL_SKILLS.filter(s=>s.code!=(cur&&cur.code)&&G[s.code]);
   location.hash=c[Math.floor(Math.random()*c.length)].code;
 }
 function route(){
   const h=location.hash.slice(1);let html;
-  cur=null;
+  cur=null;closeModal();
   if(!h||h==='aujourdhui')html=vToday();
   else if(/^c\d+$/.test(h))html=vChapter(+h.slice(1));
   else html=vSkill(h);
@@ -778,7 +1168,7 @@ function route(){
   },{passive:true});
 })();
 window.addEventListener('hashchange',route);
-(function(){const d=new Date();$('date').textContent=String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')})();
+(function(){const d=new Date();$('date').textContent=d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})})();
 refreshSide();route();
 </script>
 </body>
