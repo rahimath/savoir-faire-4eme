@@ -592,149 +592,180 @@ const _aligned = lines => {
 };
 
 G[11] = () => {
-  const gen81 = () => {
-    const type = pick([1, 2, 3]);
-    const a = rand(1, 19), b = rand(1, 19);
-  
-    let expr, corrText;
-  
-    if (type === 1) {
-      // a + (-b)
-      const res = a - b;
-      expr = `${a} + (-${b})`;
-      const resStr = res >= 0 ? `${res}` : `${res}`;
-      corrText = `On utilise la règle des signes : $+\\,(\\,- \\ldots\\,) = - \\ldots$\n\n$$${a} + (-${b}) = ${a} - ${b} = ${resStr}$$`;
+  // Choix du calcul « x op y » (mêmes 7 types qu'avant)
+  let x, op, y;
+  if (Math.random() < 0.5) {
+    const a = rand(1, 19), b = rand(1, 19), t = pick([1, 2, 3]);
+    if (t === 1) { x = a;  op = '+'; y = -b; }      //  a + (-b)
+    else if (t === 2) { x = -a; op = '+'; y = b; }  // -a + b
+    else { x = -a; op = '+'; y = -b; }              // -a + (-b)
+  } else {
+    const t = pick([1, 2, 3, 4]);
+    if (t === 1) {                                  //  a - b  (avec a < b)
+      const a = rand(1, 18), b = rand(a + 1, 19);
+      x = a; op = '-'; y = b;
+    } else {
+      const a = rand(1, 19), b = rand(1, 19);
+      if (t === 2) { x = a;  op = '-'; y = -b; }    //  a - (-b)
+      else if (t === 3) { x = -a; op = '-'; y = b; }// -a - b
+      else { x = -a; op = '-'; y = -b; }            // -a - (-b)
     }
-  
-    else if (type === 2) {
-      // -a + b
-      const res = -a + b;
-      expr = `-${a} + ${b}`;
-      corrText = `$$-${a} + ${b} = ${res}$$`;
-    }
-  
-    else {
-      // -a + (-b)
-      const res = -(a + b);
-      expr = `-${a} + (-${b})`;
-      corrText = `On utilise la règle des signes : $+\\,(\\,- \\ldots\\,) = - \\ldots$\n\n$$-${a} + (-${b}) = -${a} - ${b} = ${res}$$`;
-    }
-  
-    return {
-      question: `Calculer :\n\n$$${expr}$$`,
-      correction: corrText
-    };
-  };
+  }
 
-  const gen82 = () => {
-    const type = pick([1, 2, 3, 4]);
-    const a = rand(1, 19);
-    let b = rand(1, 19);
-  
-    let expr, corrText;
-  
-    if (type === 1) {
-      // a - b avec a < b
-      while (b <= a) { b = rand(a + 1, 19); }
-      const res = a - b;
-      expr = `${a} - ${b}`;
-      corrText = `$$${a} - ${b} = ${res}$$`;
-    }
-  
-    else if (type === 2) {
-      // a - (-b)
-      const res = a + b;
-      expr = `${a} - (-${b})`;
-      corrText = `On utilise la règle des signes : $-(-\\ldots) = +\\ldots$\n\n$$${a} - (-${b}) = ${a} + ${b} = ${res}$$`;
-    }
-  
-    else if (type === 3) {
-      // -a - b
-      const res = -(a + b);
-      expr = `-${a} - ${b}`;
-      corrText = `$$-${a} - ${b} = ${res}$$`;
-    }
-  
-    else {
-      // -a - (-b)
-      const res = -a + b;
-      expr = `-${a} - (-${b})`;
-      corrText = `On utilise la règle des signes : $-(-\\ldots) = +\\ldots$\n\n$$-${a} - (-${b}) = -${a} + ${b} = ${res}$$`;
-    }
-  
-    return {
-      question: `Calculer :\n\n$$${expr}$$`,
-      correction: corrText
-    };
-  };
+  const expr = `${x} ${op} ${y < 0 ? `(${y})` : y}`;
+  const u = x, v = op === '+' ? y : -y, res = u + v;      // x op y = u + v
+  const flat = `${u} ${v < 0 ? '-' : '+'} ${Math.abs(v)}`; // écriture sans parenthèses
+  const A = Math.abs(u), B = Math.abs(v);
 
-  return (Math.random() < 0.5 ? gen81 : gen82)();
+  // Étape de calcul avec les distances à zéro
+  let why, chain;
+  if (res === 0) {
+    why = `Ces deux nombres sont opposés : leur somme est égale à $0$.`;
+    chain = [flat, '0'];
+  } else if (u < 0 && v < 0) {
+    // pas de point final quand il n'y a pas d'étape 1 (pas deux signes qui se suivent)
+    why = `Les deux nombres sont négatifs (même signe) : on additionne leurs distances à zéro ($${A}$ et $${B}$) et on garde le signe $-$${flat !== expr ? '.' : ''}`;
+    chain = [flat, `-(${A} + ${B})`, `${res}`];
+  } else if (u > 0 && v > 0) {
+    why = `Les deux nombres sont positifs : on les additionne.`;
+    chain = [flat, `${res}`];
+  } else {
+    const hi = Math.max(A, B), lo = Math.min(A, B), big = A > B ? u : v;
+    why = `Les deux nombres sont de signes différents : on soustrait leurs distances à zéro ($${hi} - ${lo} = ${hi - lo}$) et on garde le signe du nombre le plus éloigné de $0$, c'est-à-dire celui de $${big}$ : le résultat est ${res < 0 ? 'négatif' : 'positif'}.`;
+    chain = [flat, res < 0 ? `-(${hi} - ${lo})` : `${hi} - ${lo}`, `${res}`];
+  }
+  const eq = chain.filter((s, i) => i === 0 || s !== chain[i - 1]).join(' = ');
+
+  const parts = [];
+  if (flat !== expr) {
+    const why1 = op === '+'
+      ? `$+\\,(\\,- \\ldots\\,) = - \\ldots$`
+      : `$-\\,(\\,- \\ldots\\,) = + \\ldots$`;
+    parts.push(`**Étape 1** — On utilise la règle des signes : ${why1}\n\n$$${expr} = ${flat}$$`);
+    parts.push(`**Étape 2** — On calcule. ${why}\n\n$$${eq}$$`);
+  } else {
+    parts.push(`${why}\n\n$$${eq}$$`);
+  }
+
+  return { question: `Calculer :\n\n$$${expr}$$`, correction: parts.join('\n\n') };
 };
 
 G[12] = () => {
-  const nf = pick([2, 2, 2, 3]);
-  const f = Array.from({length: nf}, () => nf === 2 ? _rnAbs(2, 12) : _rnAbs(2, 6));
-  const expr = f.map(_sg).join(' \\times ');
-  const prod = f.reduce((a, b) => a * b, 1);
-  const neg = f.filter(x => x < 0).length;
-  const abs = f.map(Math.abs).join(' \\times ');
-  let txt;
-  if (nf === 2) {
-    if (neg === 0) txt = `$$A = ${expr} = ${prod}$$`;
-    else if (neg === 1) txt = `Les deux facteurs sont de **signes différents**, donc le produit est **négatif**.\n\n$$A = ${expr} = -(${abs}) = ${prod}$$`;
-    else txt = `Les deux facteurs sont **négatifs** (même signe), donc le produit est **positif**.\n\n$$A = ${expr} = ${abs} = ${prod}$$`;
-  } else {
-    const rule = neg === 0 ? '' : `Il y a **${neg}** facteur${neg > 1 ? 's' : ''} négatif${neg > 1 ? 's' : ''} : `
-      + (neg % 2 === 0 ? `c'est un nombre pair, donc le produit est **positif**.` : `c'est un nombre impair, donc le produit est **négatif**.`) + '\n\n';
-    txt = `${rule}$$A = ${expr} = ${prod < 0 ? '-' : ''}${abs} = ${prod}$$`;
+  const [sa, sb] = pick([[-1, 1], [1, -1], [-1, -1]]);
+  let a = sa * rand(2, 12), b = sb * rand(2, 12);
+
+  const r = Math.random();
+  if (r < 0.04) {                       // un facteur nul (l'autre est négatif)
+    const m = -rand(2, 12);
+    [a, b] = Math.random() < 0.5 ? [0, m] : [m, 0];
+  } else if (r < 0.16) {                // un facteur égal à 1 ou -1 (signe conservé)
+    if (Math.random() < 0.5) a = sa; else b = sb;
   }
-  return { question: `Calculer :\n\n$$A = ${expr}$$`, correction: txt };
+
+  const bare = a < 0 && Math.random() < 0.4;
+  const expr = `${bare ? a : _sg(a)} \\times ${_sg(b)}`;
+  const prod = a * b;
+  const abs = `${Math.abs(a)} \\times ${Math.abs(b)}`;
+
+  let txt;
+  if (a === 0 || b === 0) {
+    txt = `Un produit dont un facteur est nul est égal à $0$.\n\n$$${expr} = 0$$`;
+  } else if (prod < 0) {
+    txt = `Les deux facteurs sont de **signes différents**, donc le produit est **négatif**.\n\n$$${expr} = -(${abs}) = ${prod}$$`;
+  } else {
+    txt = `Les deux facteurs sont **négatifs** (même signe), donc le produit est **positif**.\n\n$$${expr} = ${abs} = ${prod}$$`;
+  }
+  return { question: `Calculer :\n\n$$${expr}$$`, correction: txt };
 };
 
 G[13] = () => {
-  const b = _rnAbs(2, 12), q = _rnAbs(2, 12), a = b * q;
+  const [sa, sb] = pick([[-1, 1], [1, -1], [-1, -1]]);
+  const mb = rand(2, 12), mq = rand(2, 12), ma = mb * mq;
+  const a = sa * ma, b = sb * mb, q = a / b;
+
   const frac = Math.random() < 0.4;
-  const expr = frac ? `\\dfrac{${a}}{${b}}` : `${_sg(a)} \\div ${_sg(b)}`;
-  const same = (a > 0) === (b > 0);
-  const absExpr = frac ? `\\dfrac{${Math.abs(a)}}{${Math.abs(b)}}` : `${Math.abs(a)} \\div ${Math.abs(b)}`;
+  const bare = !frac && a < 0 && Math.random() < 0.4;
+  const expr = frac ? `\\dfrac{${a}}{${b}}` : `${bare ? a : _sg(a)} \\div ${_sg(b)}`;
+  const absExpr = frac ? `\\dfrac{${ma}}{${mb}}` : `${ma} \\div ${mb}`;
+
   let txt;
-  if (a > 0 && b > 0) txt = `$$A = ${expr} = ${q}$$`;
-  else if (same) txt = `Les deux nombres sont **négatifs** (même signe), donc le quotient est **positif**.\n\n$$A = ${expr} = ${absExpr} = ${q}$$`;
-  else txt = `Les deux nombres sont de **signes différents**, donc le quotient est **négatif**.\n\n$$A = ${expr} = -${absExpr} = ${q}$$`;
-  return { question: `Calculer :\n\n$$A = ${expr}$$`, correction: txt };
+  if (q > 0) {
+    txt = `Les deux nombres sont **négatifs** (même signe), donc le quotient est **positif**.\n\n$$${expr} = ${absExpr} = ${q}$$`;
+  } else {
+    const neg = frac ? `-${absExpr}` : `-(${absExpr})`;
+    txt = `Les deux nombres sont de **signes différents**, donc le quotient est **négatif**.\n\n$$${expr} = ${neg} = ${q}$$`;
+  }
+  return { question: `Calculer :\n\n$$${expr}$$`, correction: txt };
 };
 
 G[14] = () => {
-  const type = pick([1, 2, 3, 4, 5]);
+  const type = pick([1, 2, 3, 4, 5, 6, 7]);
   const op = pick(['+', '-']);
-  let expr, lines;
+  const why = (x, y, w) => (x < 0) === (y < 0)
+    ? `$${x}$ et $${y}$ ont le même signe, donc le ${w} est positif.`
+    : `$${x}$ et $${y}$ sont de signes différents, donc le ${w} est négatif.`;
+  let expr, lines, intro;
+
   if (type === 1) {            // a × b ± c
     const a = _rnAbs(2, 9), b = _rnAbs(2, 9), c = _rn(-20, 20), p = a * b;
     expr = `${_sg(a)} \\times ${_sg(b)} ${op} ${_sg(c)}`;
     lines = [expr, `${p} ${op} ${_sg(c)}`, `${p} ${_simp(op, c)}`, `${op === '+' ? p + c : p - c}`];
+    intro = `On commence par la multiplication (priorité opératoire).\n\n${why(a, b, 'produit')}`;
   } else if (type === 2) {     // c ± a × b
     const a = _rnAbs(2, 9), b = _rnAbs(2, 9), c = _rn(-20, 20), p = a * b;
     expr = `${c} ${op} ${_sg(a)} \\times ${_sg(b)}`;
     lines = [expr, `${c} ${op} ${_sg(p)}`, `${c} ${_simp(op, p)}`, `${op === '+' ? c + p : c - p}`];
+    intro = `On commence par la multiplication (priorité opératoire).\n\n${why(a, b, 'produit')}`;
   } else if (type === 3) {     // (a ± b) × c
     let a, b, inner;
     do { a = _rn(-15, 15); b = _rn(-15, 15); inner = op === '+' ? a + b : a - b; } while (inner === 0);
     const c = _rnAbs(2, 9);
     expr = `(${a} ${op} ${_sg(b)}) \\times ${_sg(c)}`;
     lines = [expr, `(${a} ${_simp(op, b)}) \\times ${_sg(c)}`, `${_sg(inner)} \\times ${_sg(c)}`, `${inner * c}`];
+    intro = `On commence par le calcul entre parenthèses, puis on multiplie.\n\n${why(inner, c, 'produit')}`;
   } else if (type === 4) {     // a ÷ b ± c
     const b = _rnAbs(2, 9), q = _rn(-9, 9), a = b * q, c = _rn(-20, 20);
     expr = `${_sg(a)} \\div ${_sg(b)} ${op} ${_sg(c)}`;
     lines = [expr, `${_sg(q)} ${op} ${_sg(c)}`, `${q} ${_simp(op, c)}`, `${op === '+' ? q + c : q - c}`];
-  } else {                     // a × b ± c × d
+    intro = `On commence par la division (priorité opératoire).\n\n${why(a, b, 'quotient')}`;
+  } else if (type === 5) {     // a × b ± c × d
     const a = _rnAbs(2, 9), b = _rnAbs(2, 9), c = _rnAbs(2, 9), d = _rnAbs(2, 9);
     const p = a * b, r = c * d;
     expr = `${_sg(a)} \\times ${_sg(b)} ${op} ${_sg(c)} \\times ${_sg(d)}`;
     lines = [expr, `${p} ${op} ${_sg(r)}`, `${p} ${_simp(op, r)}`, `${op === '+' ? p + r : p - r}`];
+    intro = `On calcule d'abord les deux multiplications (priorité opératoire).\n\nPour $${_sg(a)} \\times ${_sg(b)}$ : ${why(a, b, 'produit')} Pour $${_sg(c)} \\times ${_sg(d)}$ : ${why(c, d, 'produit')}`;
+  } else if (type === 6) {     // a ± b × c ± d   (NOUVEAU)
+    const op2 = pick(['+', '-']);
+    const a = _rn(-15, 15), b = _rnAbs(2, 9), c = _rnAbs(2, 9), d = _rn(-15, 15), p = b * c;
+    const t1 = op === '+' ? a + p : a - p;
+    const res = op2 === '+' ? t1 + d : t1 - d;
+    expr = `${a} ${op} ${_sg(b)} \\times ${_sg(c)} ${op2} ${_sg(d)}`;
+    lines = [
+      expr,
+      `${a} ${op} ${_sg(p)} ${op2} ${_sg(d)}`,
+      `${a} ${_simp(op, p)} ${_simp(op2, d)}`,
+      `${t1} ${_simp(op2, d)}`,
+      `${res}`
+    ];
+    intro = `On commence par la multiplication (priorité opératoire).\n\n${why(b, c, 'produit')} Ensuite, on calcule de gauche à droite.`;
+  } else {                     // (a ± b) ÷ c   (NOUVEAU)
+    let a, b, inner, c = 0, tries = 0;
+    do {
+      a = _rn(-15, 15); b = _rn(-15, 15);
+      inner = op === '+' ? a + b : a - b;
+      const divs = [2, 3, 4, 5, 6, 7, 8, 9].filter(d => inner !== 0 && inner % d === 0);
+      c = divs.length ? pick(divs) * (Math.random() < 0.5 ? -1 : 1) : 0;
+    } while (c === 0 && ++tries < 500);
+    if (c === 0) { a = 9; b = op === '+' ? 3 : -3; inner = 12; c = 3; }   // sécurité
+    const q = inner / c;
+    expr = `(${a} ${op} ${_sg(b)}) \\div ${_sg(c)}`;
+    lines = [expr, `(${a} ${_simp(op, b)}) \\div ${_sg(c)}`, `${_sg(inner)} \\div ${_sg(c)}`, `${q}`];
+    intro = `On commence par le calcul entre parenthèses, puis on divise.\n\n${why(inner, c, 'quotient')}`;
   }
+
   return {
     question: `Calculer :\n\n$$A = ${expr}$$`,
-    correction: `On respecte les priorités opératoires et les règles des signes :\n\n${_aligned(lines)}`
+    correction: `${intro}\n\n${_aligned(lines)}`
   };
 };
 
@@ -828,114 +859,95 @@ G[22] = () => {
 };
 
 G[23] = () => {
-  const primesTo100 = [2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97];
+  const primes = [2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97];
+  const nbDivs = n => { let c = 0; for (let j = 1; j <= n; j++) if (n % j === 0) c++; return c; };
+  const digits = n => String(n).split('').map(Number);
+  const sum = n => digits(n).reduce((s, d) => s + d, 0);
+
+  // Nombres non premiers (les « pièges » comme 51, 57, 87, 91 sont plus fréquents)
   const composites = [];
-  for (let i = 2; i <= 100; i++) {
-    if (!primesTo100.includes(i)) {
-      // Chercher la meilleure paire : deux facteurs < 10 si possible, sinon le plus petit diviseur
-      let bestA = null, bestB = null;
-      for (let j = 2; j <= Math.sqrt(i); j++) {
-        if (i % j === 0) {
-          const k = i / j;
-          if (j < 10 && k < 10) { bestA = j; bestB = k; break; } // paire idéale
-          if (bestA === null) { bestA = j; bestB = k; } // fallback : première paire trouvée
-        }
-      }
-      const divCount = [];
-      for (let j = 1; j <= i; j++) { if (i % j === 0) divCount.push(j); }
-      const weight = divCount.length <= 4 ? 4 : divCount.length <= 6 ? 2 : 1;
-      for (let w = 0; w < weight; w++) composites.push({n: i, a: bestA, b: bestB});
-    }
+  for (let i = 4; i <= 100; i++) {
+    if (primes.includes(i)) continue;
+    const nd = nbDivs(i);
+    const w = nd <= 4 ? 4 : nd <= 6 ? 2 : 1;
+    for (let k = 0; k < w; k++) composites.push(i);
   }
 
-  const isTrue = Math.random() < 0.5;
   const def = `Un nombre premier est un nombre qui possède exactement deux diviseurs : $1$ et lui-même.`;
 
-  let n, justif, conclusion;
+  // Test « non divisible » (pour les nombres premiers)
+  const no = (n, t) => {
+    if (t === 2) return `Par $2$ : $${n}$ se termine par $${n % 10}$, il n'est pas pair.`;
+    if (t === 3) return `Par $3$ : $${digits(n).join(' + ')} = ${sum(n)}$ et $${sum(n)}$ n'est pas dans la table de $3$.`;
+    if (t === 5) return `Par $5$ : $${n}$ ne se termine ni par $0$ ni par $5$.`;
+    const k = Math.floor(n / 7);
+    return `Par $7$ : $7 \\times ${k} = ${7 * k}$ et $7 \\times ${k + 1} = ${7 * (k + 1)}$, donc $${n}$ n'est pas dans la table de $7$.`;
+  };
+  // Test « divisible » (pour les nombres non premiers)
+  const yes = (n, t) => {
+    if (t === 2) return n < 10
+      ? `$${n}$ est pair, donc divisible par $2$.`
+      : `$${n}$ se termine par $${n % 10}$ : il est pair, donc divisible par $2$.`;
+    if (t === 3) return n < 10
+      ? `$${n}$ est dans la table de $3$, donc divisible par $3$.`
+      : `$${digits(n).join(' + ')} = ${sum(n)}$ et $${sum(n)}$ est dans la table de $3$, donc $${n}$ est divisible par $3$.`;
+    if (t === 5) return `$${n}$ se termine par $${n % 10}$ : il est divisible par $5$.`;
+    return `$${n}$ est dans la table de $7$, donc divisible par $7$.`;
+  };
+
+  const isTrue = Math.random() < 0.5;
+  let n, correction;
 
   if (isTrue) {
-    n = pick(primesTo100);
-    justif = `Les seuls diviseurs de $${n}$ sont $1$ et $${n}$`;
-    conclusion = `Donc, $${n}$ est un nombre premier.`;
+    n = pick(primes);
+    if (n < 10) {
+      correction = `${def}\n\nLes seuls diviseurs de $${n}$ sont $1$ et $${n}$.\n\nDonc, $${n}$ est un nombre premier.`;
+    } else {
+      const tests = [2, 3, 5, 7].map(t => `- ${no(n, t)}`).join('\n');
+      correction = `${def}\n\nPour un nombre jusqu'à $100$, il suffit de tester s'il est divisible par $2$, $3$, $5$ ou $7$ :\n\n${tests}\n\n$${n}$ n'est divisible ni par $2$, ni par $3$, ni par $5$, ni par $7$ : ses seuls diviseurs sont $1$ et $${n}$.\n\nDonc, $${n}$ est un nombre premier.`;
+    }
   } else {
-    const c = pick(composites);
-    n = c.n;
-    const d = c.smallDiv;
-    justif = `On a : $${n} = ${c.a} \\times ${c.b}$`;
-    conclusion = `Donc, $${n}$ n'est pas un nombre premier.`;
+    n = pick(composites);
+    const t = [2, 3, 5, 7].find(p => n % p === 0);
+    correction = `${def}\n\nOn cherche un diviseur de $${n}$ autre que $1$ et $${n}$ :\n\n- ${yes(n, t)}\n\nOn a : $${n} = ${t} \\times ${n / t}$\n\n$${t}$ est un diviseur de $${n}$ autre que $1$ et $${n}$.\n\nDonc, $${n}$ n'est pas un nombre premier.`;
   }
 
-  return {
-    question: `$${n}$ est-il un nombre premier ? Justifier.`,
-    correction: `${def}\n\n${justif}\n\n${conclusion}`
-  };
+  return { question: `$${n}$ est-il un nombre premier ? Justifier.`, correction };
 };
 
 G[24] = () => {
-  // Factorisation complète
-  const factorize = n => {
-    const f = [];
-    let t = n;
-    for (let p = 2; p <= t; p++) while (t % p === 0) { f.push(p); t /= p; }
-    return f;
-  };
-
-  // Nombre de diviseurs
-  const countDivs = n => {
-    let c = 0;
-    for (let i = 1; i <= n; i++) { if (n % i === 0) c++; }
-    return c;
-  };
-
-  // Construire les candidats
-  const smallPrimes = [2, 3, 5, 7, 11];
-  const hasOnlySmallPrimes = n => factorize(n).every(p => smallPrimes.includes(p));
+  const isPrime = x => { if (x < 2) return false; for (let i = 2; i * i <= x; i++) if (x % i === 0) return false; return true; };
+  const spf = x => { let p = 2; while (x % p !== 0) p++; return p; };       // plus petit facteur premier
+  const factorize = n => { const f = []; let t = n; while (t > 1) { const p = spf(t); f.push(p); t /= p; } return f; };
+  const nbDivs = n => { let c = 0; for (let i = 1; i <= n; i++) if (n % i === 0) c++; return c; };
 
   const small = [], large = [];
-  for (let n = 10; n <= 150; n++) {
-    const factors = factorize(n);
-    if (factors.length >= 2 && countDivs(n) >= 5) {
-      const weight = (factors.length >= 5 ? 4 : factors.length >= 4 ? 3 : factors.length >= 3 ? 2 : 1)
-                   * (hasOnlySmallPrimes(n) ? 3 : 1);
-      for (let w = 0; w < weight; w++) (n <= 100 ? small : large).push(n);
-    }
+  for (let n = 10; n <= 200; n++) {
+    const f = factorize(n);
+    if (f.length < 2) continue;
+    const distinct = new Set(f).size;
+    const onlySmall = f.every(p => p <= 11);
+    const w = nbDivs(n) >= 5
+      ? 1 + (distinct >= 2 ? 1 : 0) + (onlySmall ? 1 : 0)   // cas « classiques »
+      : (n <= 100 ? 1 : 0);                                 // 15, 21, 25, 35… : cas faciles
+    for (let k = 0; k < w; k++) (n <= 100 ? small : large).push(n);
   }
-
   const n = Math.random() < 0.7 ? pick(small) : pick(large);
-  const factors = factorize(n);
 
-  // Construire les étapes de décomposition progressive
-  // À chaque étape, on remplace le premier nombre non-premier par sa décomposition
-  const isPrime = x => { if (x < 2) return false; for (let i = 2; i <= Math.sqrt(x); i++) if (x % i === 0) return false; return true; };
-
-  const steps = [];
-  // État initial : [n]
-  let current = [n];
-  steps.push([...current]);
-
-  while (!current.every(isPrime)) {
-    // Trouver le premier nombre non-premier
-    const idx = current.findIndex(x => !isPrime(x));
-    const x = current[idx];
-    // Trouver le plus petit facteur premier de x
-    let p = 2;
-    while (x % p !== 0) p++;
-    const q = x / p;
-    // Remplacer x par [p, q]
-    current = [...current.slice(0, idx), p, q, ...current.slice(idx + 1)];
-    steps.push([...current]);
+  // Étapes : on remplace le premier nombre non premier par p × q (p = plus petit facteur premier)
+  let cur = [n];
+  const lines = [];
+  while (!cur.every(isPrime)) {
+    const idx = cur.findIndex(x => !isPrime(x));
+    const x = cur[idx], p = spf(x), q = x / p;
+    cur = [...cur.slice(0, idx), p, q, ...cur.slice(idx + 1)];
+    lines.push(`&= ${cur.join(' \\times ')}`);
   }
-
-  // Construire les lignes aligned
-  // 1ère ligne : n = steps[0] (= n seul, pas utile) → on part de steps[1]
-  const lines = steps.slice(1).map(s => `&= ${s.join(' \\times ')}`);
   const aligned = `$$\\begin{aligned}\n  ${n} ${lines.join(' \\\\[3pt]\n  ')}\n\\end{aligned}$$`;
-
-  const finalProduct = factors.join(' \\times ');
 
   return {
     question: `Décomposer $${n}$ en produit de facteurs premiers.`,
-    correction: `On décompose chaque nombre en produit, jusqu'à n'obtenir que des nombres premiers :\n\n${aligned}\n\nDonc :\n\n$$${n} = ${finalProduct}$$`
+    correction: `À chaque étape, on cherche un nombre premier qui divise le nombre :\n\n${aligned}\n\nTous les facteurs obtenus sont des nombres premiers. Donc :\n\n$$${n} = ${cur.join(' \\times ')}$$`
   };
 };
 
