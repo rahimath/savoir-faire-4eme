@@ -617,37 +617,43 @@ G[11] = () => {
   const flat = `${u} ${v < 0 ? '-' : '+'} ${Math.abs(v)}`; // écriture sans parenthèses
   const A = Math.abs(u), B = Math.abs(v);
 
-  // Étape de calcul avec les distances à zéro
-  let why, chain;
+  // On n'explique l'étape de calcul que si ce n'est pas évident :
+  // pas d'explication pour « 5 + 3 » ou « 8 - 1 » (le plus grand est positif et reste devant)
+  const easy = res !== 0 && ((u > 0 && v > 0) || (u > 0 && v < 0 && A > B));
+  const hasStep1 = flat !== expr;
+
+  let why = '', chain;
   if (res === 0) {
-    why = `Ces deux nombres sont opposés : leur somme est égale à $0$.`;
+    why = `Ce sont deux nombres opposés : leur somme est égale à $0$.`;
     chain = [flat, '0'];
   } else if (u < 0 && v < 0) {
     // pas de point final quand il n'y a pas d'étape 1 (pas deux signes qui se suivent)
-    why = `Les deux nombres sont négatifs (même signe) : on additionne leurs distances à zéro ($${A}$ et $${B}$) et on garde le signe $-$${flat !== expr ? '.' : ''}`;
+    why = `Les deux nombres sont négatifs : on additionne les distances à zéro et on garde le signe $-$${hasStep1 ? '.' : ''}`;
     chain = [flat, `-(${A} + ${B})`, `${res}`];
-  } else if (u > 0 && v > 0) {
-    why = `Les deux nombres sont positifs : on les additionne.`;
-    chain = [flat, `${res}`];
+  } else if (easy) {
+    chain = [flat, `${A > B ? A : B} - ${Math.min(A, B)}`, `${res}`];
+    if (u > 0 && v > 0) chain = [flat, `${res}`];
   } else {
     const hi = Math.max(A, B), lo = Math.min(A, B), big = A > B ? u : v;
-    why = `Les deux nombres sont de signes différents : on soustrait leurs distances à zéro ($${hi} - ${lo} = ${hi - lo}$) et on garde le signe du nombre le plus éloigné de $0$, c'est-à-dire celui de $${big}$ : le résultat est ${res < 0 ? 'négatif' : 'positif'}.`;
+    why = `Signes différents : on soustrait les distances à zéro et on garde le signe du nombre le plus éloigné de $0$ (ici $${big}$).`;
     chain = [flat, res < 0 ? `-(${hi} - ${lo})` : `${hi} - ${lo}`, `${res}`];
   }
-  const eq = chain.filter((s, i) => i === 0 || s !== chain[i - 1]).join(' = ');
+  const dedupe = arr => arr.filter((x, i) => i === 0 || x !== arr[i - 1]);
 
-  const parts = [];
-  if (flat !== expr) {
-    const why1 = op === '+'
-      ? `$+\\,(\\,- \\ldots\\,) = - \\ldots$`
-      : `$-\\,(\\,- \\ldots\\,) = + \\ldots$`;
-    parts.push(`**Étape 1** — On utilise la règle des signes : ${why1}\n\n$$${expr} = ${flat}$$`);
-    parts.push(`**Étape 2** — On calcule. ${why}\n\n$$${eq}$$`);
+  const rule = op === '+'
+    ? `$+\\,(\\,- \\ldots\\,) = - \\ldots$`
+    : `$-\\,(\\,- \\ldots\\,) = + \\ldots$`;
+
+  let correction;
+  if (hasStep1 && why) {
+    correction = `**Étape 1** — On utilise la règle des signes : ${rule}\n\n$$${expr} = ${flat}$$\n\n**Étape 2** — ${why}\n\n$$${dedupe(chain).join(' = ')}$$`;
+  } else if (hasStep1) {
+    correction = `On utilise la règle des signes : ${rule}\n\n$$${dedupe([expr, ...chain]).join(' = ')}$$`;
   } else {
-    parts.push(`${why}\n\n$$${eq}$$`);
+    correction = `${why}\n\n$$${dedupe(chain).join(' = ')}$$`;
   }
 
-  return { question: `Calculer :\n\n$$${expr}$$`, correction: parts.join('\n\n') };
+  return { question: `Calculer :\n\n$$${expr}$$`, correction };
 };
 
 G[12] = () => {
