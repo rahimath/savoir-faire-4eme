@@ -24,7 +24,6 @@
 <!-- marked.js pour le Markdown dans les corrections -->
 <script src="https://cdn.jsdelivr.net/npm/marked@9/marked.min.js"></script>
 
-<script>try{var t=localStorage.getItem('sf4_theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -202,7 +201,24 @@ h2{font:500 .72rem 'DM Sans';text-transform:uppercase;letter-spacing:.09em;color
 :root[data-theme="dark"] .list .chip.n{border-color:#6b3a31}
 :root[data-theme="dark"] #toast{color:#171614}
 :root[data-theme="dark"] .modal{background:rgba(0,0,0,.55)}
+/* ── Chapitres à venir (titres grisés) / repère prof ── */
+#nav .chup{flex:none;opacity:.42;cursor:default;user-select:none}
+.chup .ch-t:hover{background:none}
+.lk{font:500 .6rem 'DM Mono',monospace;color:var(--faint);letter-spacing:.05em;margin-left:6px;text-transform:uppercase}
+.katex-display{overflow-x:auto;overflow-y:hidden;padding:.6em 0;margin:.4em 0}
+/* Figures (SVG) en mode sombre : mêmes couleurs, adaptées au fond sombre */
+:root[data-theme="dark"] svg [stroke="#1a1714"]{stroke:#ecebe6}
+:root[data-theme="dark"] svg [fill="#1a1714"]{fill:#ecebe6}
+:root[data-theme="dark"] svg [stroke="#c0392b"]{stroke:#ee7a68}
+:root[data-theme="dark"] svg [fill="#c0392b"]{fill:#ee7a68}
+:root[data-theme="dark"] svg [stroke="#2f3fc4"]{stroke:#8795fa}
+:root[data-theme="dark"] svg [fill="#2f3fc4"]{fill:#8795fa}
+:root[data-theme="dark"] svg [stroke="#ddd8cf"]{stroke:#3d3b35}
+:root[data-theme="dark"] svg [stroke="#fff"]{stroke:#201f1c}
+:root[data-theme="dark"] svg [fill="#f1ede4"]{fill:#3a372f}
+:root[data-theme="dark"] svg [fill="#f3bcb3"]{fill:#6b2f27}
 </style>
+<script>try{var t=localStorage.getItem('sf4_theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
 </head>
 <body>
 <div id="top"><a href="#aujourdhui" style="font:600 1rem Lora,serif">Savoir-faire · 4ème</a></div>
@@ -627,6 +643,58 @@ function symFigureSVG(f, rot, mode) {
   return `<svg viewBox="0 ${y0.toFixed(1)} 360 ${(y1 - y0).toFixed(1)}" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:400px;display:block;margin:4px auto;"><g transform="translate(180 150) scale(1.25) rotate(${rot})">${body}</g>${marks}</svg>`;
 }
 
+// ── Outils « fractions » ───────────────────────────────────────────────────
+const _qGcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
+const _qLcm = (a, b) => a / _qGcd(a, b) * b;
+const _qRed = f => { const g = _qGcd(f.n, f.d) || 1; return { n: f.n / g, d: f.d / g }; };
+const _qIn  = f => f.d === 1 ? _sg(f.n) : `\\dfrac{${f.n}}{${f.d}}`;                                              // signe dans le numérateur
+const _qTex = f => f.d === 1 ? `${f.n}` : (f.n < 0 ? `-\\dfrac{${-f.n}}{${f.d}}` : `\\dfrac{${f.n}}{${f.d}}`);  // signe devant
+const _qFac = n => { const f = []; let t = n; for (let p = 2; p * p <= t; p++) while (t % p === 0) { f.push(p); t /= p; } if (t > 1) f.push(t); return f; };
+const _qCop = (d, lo, hi) => { let n; do { n = rand(lo, hi); } while (_qGcd(n, d) !== 1); return n; };       // numérateur premier avec d
+const _qBig = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\\,');                                          // 10 000
+const _qDec = x => String(x).replace('.', '{,}');                                                              // 0,25
+const _qChain = lines => lines.filter((l, i) => i === 0 || l !== lines[i - 1]).join(' = ');                    // étapes sur UNE ligne
+// Simplification d'une fraction : avec des multiplications (mul = true) ou des divisions (mul = false)
+const _qSimp = (num, L, r, mul) => { const g = _qGcd(num, L); return mul ? `\\dfrac{${r.n} \\times ${g}}{${r.d} \\times ${g}}` : `\\dfrac{${num} \\div ${g}}{${L} \\div ${g}}`; };
+
+// Étapes de « f op g » (op : '+' ou '-') : renvoie les lignes suivantes + le résultat simplifié
+function _qAddLines(f, op, g, short, mul) {
+  const s = op === '+' ? 1 : -1, L = _qLcm(f.d, g.d), k1 = L / f.d, k2 = L / g.d;
+  const a = f.n * k1, b = g.n * k2, num = a + s * b;
+  const part = (x, k, d) => k === 1 ? `\\dfrac{${x}}{${d}}` : `\\dfrac{${x} \\times ${k}}{${d} \\times ${k}}`;
+  const lines = [];
+  if (f.d !== g.d) {
+    lines.push(`${part(f.n, k1, f.d)} ${op} ${part(g.n, k2, g.d)}`);
+    if (!short) lines.push(`\\dfrac{${a}}{${L}} ${op} \\dfrac{${b}}{${L}}`);
+  }
+  lines.push(`\\dfrac{${a} ${op} ${_sg(g.n * k2)}}{${L}}`);
+  lines.push(`\\dfrac{${num}}{${L}}`);
+  const r = _qRed({ n: num, d: L });
+  if (r.d !== L) lines.push(_qSimp(num, L, r, mul));
+  lines.push(_qTex(r));
+  return { lines, res: r, L };
+}
+// Étapes de « f × g »
+function _qMulLines(f, g, short, mul) {
+  const N = f.n * g.n, D = f.d * g.d, r = _qRed({ n: N, d: D });
+  const lines = [`\\dfrac{${f.n} \\times ${_sg(g.n)}}{${f.d} \\times ${g.d}}`];
+  if (short) { lines.push(_qIn(r)); return { lines, res: r }; }
+  lines.push(`\\dfrac{${N}}{${D}}`);
+  if (r.d !== D) lines.push(_qSimp(N, D, r, mul));
+  lines.push(_qTex(r));
+  return { lines, res: r };
+}
+// Étapes de « f ÷ g » (on multiplie par l'inverse)
+function _qDivLines(f, g, short, mul) {
+  const inv = { n: g.n < 0 ? -g.d : g.d, d: Math.abs(g.n) };
+  const m = _qMulLines(f, inv, short, mul);
+  return { lines: [`${_qIn(f)} \\times ${_qIn(inv)}`, ...m.lines], res: m.res };
+}
+const _qSigns = (a, b, w) => (a < 0) === (b < 0)
+  ? `Les deux fractions ont le même signe : le ${w} est positif.`
+  : `Les deux fractions sont de signes différents : le ${w} est négatif.`;
+
+
 // ── GENERATORS ────────────────────────────────────────────────────────────────
 // Each returns { question:string, correction:string }
 // Both are pure Markdown+LaTeX strings, no API needed.
@@ -1007,10 +1075,394 @@ G[24] = () => {
   };
 };
 
+// ── SF 31 : Additionner / soustraire deux fractions ────────────────────────
+G[31] = () => {
+  let f, g, op, m;
+  for (let t = 0; t < 200; t++) {
+    const kind = pick(['same', 'mult', 'diff', 'diff']);
+    let d1, d2;
+    if (kind === 'same') { d1 = d2 = rand(3, 12); }
+    else if (kind === 'mult') { d1 = rand(2, 6); d2 = d1 * rand(2, 4); if (Math.random() < 0.5) [d1, d2] = [d2, d1]; }
+    else { do { d1 = rand(2, 9); d2 = rand(2, 9); } while (d1 === d2 || d1 % d2 === 0 || d2 % d1 === 0 || _qLcm(d1, d2) > 36); }
+    op = pick(['+', '-']);
+    f = { n: _qCop(d1, 1, d1 + 2) * (Math.random() < 0.35 ? -1 : 1), d: d1 };
+    g = { n: _qCop(d2, 1, d2 + 2) * (op === '+' && Math.random() < 0.35 ? -1 : 1), d: d2 };
+    m = _qAddLines(f, op, g, false, true);
+    if (m.res.n !== 0) break;
+  }
+  const expr = `${_qIn(f)} ${op} ${_qIn(g)}`;
+  const verbe = op === '+' ? 'additionne' : 'soustrait';
+  const intro = f.d === g.d
+    ? `Les deux fractions ont le même dénominateur : on ${verbe} les numérateurs et on garde le dénominateur.`
+    : `On met les fractions au même dénominateur (ici $${m.L}$), puis on ${verbe} les numérateurs.`;
+  return {
+    question: `Calculer et simplifier :\n\n$$${expr}$$`,
+    correction: `${intro}\n\n$$${_qChain([expr, ...m.lines])}$$`
+  };
+};
+
+
+// ── SF 32 : Simplifier une fraction avec la décomposition en facteurs premiers ──
+G[32] = () => {
+  let p, q;
+  do { p = rand(1, 10); q = rand(2, 10); } while (p === q || _qGcd(p, q) !== 1);
+  const g = pick([6, 10, 12, 14, 15, 18, 20, 21, 22, 24]);
+  const N = p * g, D = q * g;
+  const x = a => a.join(' \\times ');
+  const barres = _qFac(g).map(c => `\\cancel{${c}}`);                 // facteurs communs barrés
+  const num = [...barres, ...(p === 1 ? [] : _qFac(p))], den = [...barres, ..._qFac(q)];   // pas de « × 1 »
+  return {
+    question: `Simplifier la fraction $\\dfrac{${N}}{${D}}$ en utilisant la décomposition en facteurs premiers.`,
+    correction: `On décompose le numérateur et le dénominateur :\n\n$$\\begin{aligned}\n  ${N} &= ${x(_qFac(N))} \\\\[3pt]\n  ${D} &= ${x(_qFac(D))}\n\\end{aligned}$$\n\nOn regroupe les facteurs communs, puis on simplifie :\n\n$$\\dfrac{${N}}{${D}} = \\dfrac{${x(num)}}{${x(den)}} = \\dfrac{${p}}{${q}}$$`
+  };
+};
+
+
+// ── SF 33 : Multiplier deux fractions ──────────────────────────────────────
+G[33] = () => {
+  let f, g;
+  do {
+    const d1 = rand(2, 9), d2 = rand(2, 9);
+    f = { n: _qCop(d1, 1, 9) * (Math.random() < 0.35 ? -1 : 1), d: d1 };
+    g = { n: _qCop(d2, 1, 9) * (Math.random() < 0.35 ? -1 : 1), d: d2 };
+  } while (Math.abs(f.n * g.n) > 60);
+  const m = _qMulLines(f, g, false, true);
+  const expr = `${_qIn(f)} \\times ${_qIn(g)}`;
+  const neg = f.n < 0 || g.n < 0;
+  return {
+    question: `Calculer et simplifier :\n\n$$${expr}$$`,
+    correction: `Pour multiplier deux fractions, on multiplie les numérateurs entre eux et les dénominateurs entre eux.${neg ? '  \n' + _qSigns(f.n, g.n, 'produit') : ''}\n\n$$${_qChain([expr, ...m.lines])}$$`
+  };
+};
+
+
+// ── SF 34 : Déterminer l'inverse d'un nombre ───────────────────────────────
+G[34] = () => {
+  const r = Math.random();
+  const head = `Deux nombres sont inverses l'un de l'autre lorsque leur produit est égal à $1$.`;
+  if (r < 0.2) {                                   // entier
+    const n = _rnAbs(2, 12), inv = { n: n < 0 ? -1 : 1, d: Math.abs(n) };
+    const invTex = n < 0 ? `\\left(${_qTex(inv)}\\right)` : _qTex(inv);
+    return {
+      question: `Déterminer l'inverse de $${n}$`,
+      correction: `${head}\n\n$$${_sg(n)} \\times ${invTex} = 1$$\n\nL'inverse de $${n}$ est $${_qTex(inv)}$`
+    };
+  }
+  if (r < 0.8) {                                   // fraction
+    const d = rand(2, 9), s = Math.random() < 0.35 ? -1 : 1, n = _qCop(d, 1, 9);
+    const f = { n: s * n, d }, inv = { n: s * d, d: n };
+    const w = x => s < 0 ? `\\left(${_qTex(x)}\\right)` : _qTex(x);
+    return {
+      question: `Déterminer l'inverse de $${_qTex(f)}$`,
+      correction: `L'inverse d'une fraction s'obtient en échangeant son numérateur et son dénominateur (le signe ne change pas). On vérifie :\n\n$$${w(f)} \\times ${s < 0 ? `\\left(-\\dfrac{${d}}{${n}}\\right)` : `\\dfrac{${d}}{${n}}`} = \\dfrac{${n} \\times ${d}}{${d} \\times ${n}} = 1$$\n\nL'inverse de $${_qTex(f)}$ est $${_qTex(inv)}$`
+    };
+  }
+  const [x, y] = pick([[0.5, 2], [0.2, 5], [0.25, 4], [0.1, 10], [0.4, 2.5], [2.5, 0.4], [1.25, 0.8], [0.125, 8], [4, 0.25], [5, 0.2]]);
+  return {                                         // décimal
+    question: `Déterminer l'inverse de $${_qDec(x)}$`,
+    correction: `${head}\n\n$$${_qDec(x)} \\times ${_qDec(y)} = 1$$\n\nL'inverse de $${_qDec(x)}$ est $${_qDec(y)}$`
+  };
+};
+
+
+// ── SF 35 : Diviser deux fractions ─────────────────────────────────────────
+G[35] = () => {
+  let f, g;
+  do {
+    const d1 = rand(2, 9), d2 = rand(2, 9);
+    f = { n: _qCop(d1, 1, 9) * (Math.random() < 0.35 ? -1 : 1), d: d1 };
+    g = { n: _qCop(d2, 1, 9) * (Math.random() < 0.35 ? -1 : 1), d: d2 };
+  } while (Math.abs(f.n * g.d) > 60);
+  const m = _qDivLines(f, g, false, true);
+  const expr = `${_qIn(f)} \\div ${_qIn(g)}`;
+  const neg = f.n < 0 || g.n < 0;
+  return {
+    question: `Calculer et simplifier :\n\n$$${expr}$$`,
+    correction: `Diviser par une fraction revient à multiplier par son inverse.${neg ? '  \n' + _qSigns(f.n, g.n, 'quotient') : ''}\n\n$$${_qChain([expr, ...m.lines])}$$`
+  };
+};
+
+
+// ── SF 36 : Effectuer un calcul complexe de nombres rationnels ─────────────
+G[36] = () => {
+  const frac = () => { const d = rand(2, 6); return { n: _qCop(d, 1, 7) * (Math.random() < 0.25 ? -1 : 1), d }; };
+  for (let t = 0; t < 400; t++) {
+    const type = pick(['P1', 'P1', 'P2', 'P3']);
+    const op = pick(['+', '-']), sym = pick(['\\times', '\\div']);
+    const X = Math.random() < 0.2 ? { n: rand(1, 3), d: 1 } : frac(), Y = frac(), Z = frac();
+    let expr, lines, intro, R, fin;
+    const apply = (a, b) => sym === '\\times' ? _qMulLines(a, b, true) : _qDivLines(a, b, true);
+    const word = sym === '\\times' ? 'la multiplication' : 'la division';
+    if (type === 'P1') {          // X op (Y ⊗ Z)
+      const m = apply(Y, Z); R = m.res;
+      expr = `${_qIn(X)} ${op} ${_qIn(Y)} ${sym} ${_qIn(Z)}`;
+      lines = [expr, ...m.lines.map(l => `${_qIn(X)} ${op} ${l}`)];
+      const a = _qAddLines(X, op, R, true); fin = a.res; lines.push(...a.lines);
+      intro = `On commence par ${word} (priorité opératoire).`;
+    } else if (type === 'P3') {   // (Y ⊗ Z) op X
+      const m = apply(Y, Z); R = m.res;
+      expr = `${_qIn(Y)} ${sym} ${_qIn(Z)} ${op} ${_qIn(X)}`;
+      lines = [expr, ...m.lines.map(l => `${l} ${op} ${_qIn(X)}`)];
+      const a = _qAddLines(R, op, X, true); fin = a.res; lines.push(...a.lines);
+      intro = `On commence par ${word} (priorité opératoire).`;
+    } else {                      // (X op Y) ⊗ Z
+      expr = `\\left(${_qIn(X)} ${op} ${_qIn(Y)}\\right) ${sym} ${_qIn(Z)}`;
+      const a = _qAddLines(X, op, Y, true); R = a.res;
+      if (R.n === 0) continue;
+      lines = [expr, ...a.lines.map(l => `\\left(${l}\\right) ${sym} ${_qIn(Z)}`)];
+      const m = apply(R, Z); fin = m.res;
+      lines.push(...m.lines.slice(0, -1), _qTex(fin));
+      intro = `On commence par le calcul entre parenthèses.`;
+    }
+    if (R.n === 0 || fin.n === 0 || fin.d > 40 || Math.abs(fin.n) > 100 || lines.length > 12) continue;
+    if (R.d > 36 || Math.abs(R.n) > 100) continue;
+    return {
+      question: `Calculer et simplifier :\n\n$$A = ${expr}$$`,
+      correction: `${intro}\n\n$$A = ${_qChain(lines)}$$`
+    };
+  }
+  return { question: `Calculer et simplifier :\n\n$$A = \\dfrac{1}{2} + \\dfrac{1}{3} \\times \\dfrac{3}{4}$$`,
+           correction: `On commence par la multiplication (priorité opératoire).\n\n$$A = ${_qChain([`\\dfrac{1}{2} + \\dfrac{1}{3} \\times \\dfrac{3}{4}`, `\\dfrac{1}{2} + \\dfrac{1 \\times 3}{3 \\times 4}`, `\\dfrac{1}{2} + \\dfrac{1}{4}`, `\\dfrac{2}{4} + \\dfrac{1}{4}`, `\\dfrac{3}{4}`])}$$` };
+};
+
+
+// ── SF 41 : Démontrer que des triangles sont égaux ─────────────────────────
+G[41] = () => {
+  const names = pick(['ABCD', 'EFGH', 'IJKL', 'MNPQ', 'RSTU', 'DEFG', 'KLMN', 'PQRS']).split('');
+  const widehat = (a, b, c) => `\\widehat{${a}${b}${c}}`;
+  const concl = {
+    CCC: (t1, t2) => `Les triangles $${t1}$ et $${t2}$ ont leurs trois côtés égaux deux à deux : ils sont égaux.`,
+    CAC: (t1, t2) => `Les triangles $${t1}$ et $${t2}$ ont un angle égal compris entre deux côtés égaux deux à deux : ils sont égaux.`,
+    ACA: (t1, t2) => `Les triangles $${t1}$ et $${t2}$ ont un côté égal compris entre deux angles égaux deux à deux : ils sont égaux.`
+  };
+  const bullets = a => a.map(x => `- ${x}`).join('\n');
+  const fam = pick(['para', 'para', 'rect', 'centre', 'data', 'data', 'data']);
+
+  if (fam === 'para') {            // parallélogramme et diagonale : cas des trois côtés
+    const r = rand(0, 1), [a, b, c, d] = [0, 1, 2, 3].map(i => names[(i + r) % 4]);
+    const t1 = a + b + c, t2 = c + d + a, quad = names.join('');
+    return {
+      question: `$${quad}$ est un parallélogramme. Démontrer que les triangles $${t1}$ et $${t2}$ sont égaux.`,
+      correction: `On compare les côtés des deux triangles :\n\n${bullets([
+        `$${a}${b} = ${c}${d}$ car les côtés opposés d'un parallélogramme ont la même longueur`,
+        `$${b}${c} = ${d}${a}$ car les côtés opposés d'un parallélogramme ont la même longueur`,
+        `$${a}${c} = ${c}${a}$ car $[${a}${c}]$ est un côté commun aux deux triangles`
+      ])}\n\n${concl.CCC(t1, t2)}`
+    };
+  }
+  if (fam === 'rect') {            // rectangle : un angle droit compris entre deux côtés
+    const r = rand(0, 3), [a, b, c, d] = [0, 1, 2, 3].map(i => names[(i + r) % 4]);
+    const t1 = a + b + c, t2 = d + c + b, quad = names.join('');
+    return {
+      question: `$${quad}$ est un rectangle. Démontrer que les triangles $${t1}$ et $${t2}$ sont égaux.`,
+      correction: `On relève les éléments égaux des deux triangles :\n\n${bullets([
+        `$${a}${b} = ${d}${c}$ car les côtés opposés d'un rectangle ont la même longueur`,
+        `$${widehat(a, b, c)} = ${widehat(d, c, b)} = 90^\\circ$ car un rectangle a quatre angles droits`,
+        `$${b}${c} = ${c}${b}$ car $[${b}${c}]$ est un côté commun aux deux triangles`
+      ])}\n\n${concl.CAC(t1, t2)}`
+    };
+  }
+  if (fam === 'centre') {          // diagonales qui se coupent en leur milieu : angles opposés par le sommet
+    const r = rand(0, 3), [a, b, c, d] = [0, 1, 2, 3].map(i => names[(i + r) % 4]);
+    const quad = names.join(''), second = Math.random() < 0.5;
+    const [p, q, s, u] = second ? [b, c, d, a] : [a, b, c, d];     // triangles Opq et Osu
+    const t1 = 'O' + p + q, t2 = 'O' + s + u;
+    return {
+      question: `$${quad}$ est un parallélogramme de centre $O$. Démontrer que les triangles $${t1}$ et $${t2}$ sont égaux.`,
+      correction: `On relève les éléments égaux des deux triangles :\n\n${bullets([
+        `$O${p} = O${s}$ car les diagonales d'un parallélogramme se coupent en leur milieu`,
+        `$O${q} = O${u}$ car les diagonales d'un parallélogramme se coupent en leur milieu`,
+        `$${widehat(p, 'O', q)} = ${widehat(s, 'O', u)}$ car ce sont des angles opposés par le sommet`
+      ])}\n\n${concl.CAC(t1, t2)}`
+    };
+  }
+  // données numériques : CCC, CAC ou ACA
+  const [T1, T2] = pick([['ABC', 'DEF'], ['RST', 'UVW'], ['KLM', 'NPQ'], ['EFG', 'HIJ']]);
+  const [A, B, C] = T1.split(''), [D, E, F] = T2.split('');
+  const kind = pick(['CCC', 'CAC', 'ACA']);
+  let data, facts;
+  if (kind === 'CCC') {
+    let a, b, c;
+    do { c = rand(6, 11); a = rand(3, c - 1); b = rand(3, c - 1); } while (a === b || a === c || b === c || a + b <= c);
+    data = `$${A}${B} = ${D}${E} = ${a}$ cm, $${B}${C} = ${E}${F} = ${b}$ cm et $${A}${C} = ${D}${F} = ${c}$ cm`;
+    facts = [`$${A}${B} = ${D}${E}$`, `$${B}${C} = ${E}${F}$`, `$${A}${C} = ${D}${F}$`];
+  } else if (kind === 'CAC') {
+    let a, b;
+    do { a = rand(3, 9); b = rand(3, 9); } while (a === b);
+    const ang = pick([40, 45, 50, 55, 60, 65, 70, 75, 80, 100, 110]);
+    data = `$${A}${B} = ${D}${E} = ${a}$ cm, $${A}${C} = ${D}${F} = ${b}$ cm et $${widehat(B, A, C)} = ${widehat(E, D, F)} = ${ang}^\\circ$`;
+    facts = [`$${A}${B} = ${D}${E}$`, `$${A}${C} = ${D}${F}$`, `$${widehat(B, A, C)} = ${widehat(E, D, F)}$`];
+  } else {
+    const s = rand(4, 10), a1 = pick([30, 35, 40, 45, 50, 55, 60, 65, 70]);
+    let a2; do { a2 = pick([35, 40, 45, 50, 55, 60, 65, 70, 75, 80]); } while (a2 === a1 || a1 + a2 >= 150);
+    data = `$${B}${C} = ${E}${F} = ${s}$ cm, $${widehat(A, B, C)} = ${widehat(D, E, F)} = ${a1}^\\circ$ et $${widehat(A, C, B)} = ${widehat(D, F, E)} = ${a2}^\\circ$`;
+    facts = [`$${B}${C} = ${E}${F}$`, `$${widehat(A, B, C)} = ${widehat(D, E, F)}$`, `$${widehat(A, C, B)} = ${widehat(D, F, E)}$`];
+  }
+  return {
+    question: `On sait que ${data}. Démontrer que les triangles $${T1}$ et $${T2}$ sont égaux.`,
+    correction: `On relève les éléments égaux des deux triangles :\n\n${bullets(facts)}\n\n${concl[kind](T1, T2)}`
+  };
+};
+
+
+// ── SF 42 : Construire une figure par translation ──────────────────────────
+G[42] = () => {
+  const n = pick([3, 3, 4]), names = n === 3 ? ['A', 'B', 'C'] : ['A', 'B', 'C', 'D'];
+  const W = SYM_COLS, H = SYM_ROWS;
+  let poly = null, img = null, dx = 0, dy = 0;
+  for (let t = 0; t < 600 && !img; t++) {
+    const w = rand(4, 5), h = rand(4, 5), x0 = rand(0, W - w), y0 = rand(0, H - h);
+    const P = symRandomPolygon(n, () => [x0 + rand(0, w), y0 + rand(0, h)]);
+    if (!P) continue;
+    const xs = P.map(p => p[0]), ys = P.map(p => p[1]);
+    const bw = Math.max(...xs) - Math.min(...xs), bh = Math.max(...ys) - Math.min(...ys);
+    const ux = rand(-8, 8), uy = rand(-7, 7);
+    if (Math.abs(ux) + Math.abs(uy) < 4 || !(Math.abs(ux) > bw || Math.abs(uy) > bh)) continue;
+    const Q = P.map(p => [p[0] + ux, p[1] + uy]);
+    if (Q.some(p => p[0] < 0 || p[0] > W || p[1] < 0 || p[1] > H)) continue;
+    poly = P; img = Q; dx = ux; dy = uy;
+  }
+  if (!img) { poly = n === 3 ? [[2, 2], [5, 3], [3, 6]] : [[2, 2], [5, 2], [6, 5], [3, 5]]; dx = 6; dy = -1; img = poly.map(p => [p[0] + dx, p[1] + dy]); }
+
+  const arrow = (p, q) => {
+    const x1 = symPx(p[0]), y1 = symPx(p[1]), x2 = symPx(q[0]), y2 = symPx(q[1]), an = Math.atan2(y2 - y1, x2 - x1), L = 10, a = 0.45;
+    const hx = k => (x2 - L * Math.cos(an + k * a)).toFixed(1), hy = k => (y2 - L * Math.sin(an + k * a)).toFixed(1);
+    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${SYM_AXIS}" stroke-width="2"/>`
+      + `<polygon points="${x2},${y2} ${hx(-1)},${hy(-1)} ${hx(1)},${hy(1)}" fill="${SYM_AXIS}"/>`;
+  };
+  const dot = p => `<circle cx="${symPx(p[0])}" cy="${symPx(p[1])}" r="3.5" fill="${SYM_RED}"/>`;
+  const lab = (p, text) => `<text x="${symPx(p[0]) + 9}" y="${symPx(p[1]) - 9}" text-anchor="middle" dominant-baseline="central" font-family="Lora,serif" font-size="13" font-style="italic" font-weight="600" fill="${SYM_RED}">${text}</text>`;
+  const orig = symPolygonSVG(poly, SYM_INK, SYM_FILL) + symLabelsSVG(poly, names, SYM_INK);
+  const A = poly[0], A2 = img[0];
+
+  const qFig = symGridSVG(orig + arrow(A, A2) + dot(A2) + lab(A2, "A'"));
+  const aFig = symGridSVG(
+    orig + symPolygonSVG(img, SYM_RED, SYM_FILL_RED) + symLabelsSVG(img, names.map(x => x + "'"), SYM_RED)
+    + poly.slice(1).map((p, i) => symDashedSVG(p, img[i + 1])).join('') + arrow(A, A2)
+  );
+
+  const moves = [];
+  if (dx) moves.push(`${Math.abs(dx)} carreau${Math.abs(dx) > 1 ? 'x' : ''} vers la ${dx > 0 ? 'droite' : 'gauche'}`);
+  if (dy) moves.push(`${Math.abs(dy)} carreau${Math.abs(dy) > 1 ? 'x' : ''} vers le ${dy > 0 ? 'bas' : 'haut'}`);
+  const fig = names.join(''), others = names.slice(1), othersP = others.map(x => x + "'");
+  const list = arr => arr.length === 1 ? `$${arr[0]}$` : arr.slice(0, -1).map(x => `$${x}$`).join(', ') + ` et $${arr[arr.length - 1]}$`;
+  return {
+    question: `Construire l'image de la figure $${fig}$ par la translation qui transforme $A$ en $A'$ :\n\n${qFig}`,
+    correction: `Une translation déplace tous les points de la même façon : même direction, même sens, même longueur.\n\nPour aller de $A$ à $A'$, on se déplace de ${moves.join(' et de ')}. On applique le même déplacement à ${list(others)} pour obtenir ${list(othersP)}, puis on relie les points obtenus :\n\n${aFig}`
+  };
+};
+
+
+// ── SF 51 : Calculer la puissance d'un nombre ──────────────────────────────
+G[51] = () => {
+  const t = pick(['pos', 'pos', 'neg', 'neg', 'ten']);
+  let base, exp, val, pre = '', post = '';
+  if (t === 'pos') {
+    base = rand(2, 9); exp = rand(2, [0, 0, 9, 6, 5, 5, 4, 4, 4, 3][base]);
+    val = base ** exp;
+  } else if (t === 'neg') {
+    base = -rand(2, 6); exp = rand(2, 4); val = base ** exp;
+    post = `L'exposant $${exp}$ est ${exp % 2 ? 'impair' : 'pair'}, donc le résultat est ${exp % 2 ? 'négatif' : 'positif'}.`;
+  } else {
+    base = 10; exp = rand(2, 6); val = 10 ** exp;
+  }
+  const b = _sg(base), expr = `${b}^{${exp}}`;
+  const fac = Array(exp).fill(b).join(' \\times ');
+  return {
+    question: `Calculer :\n\n$$${expr}$$`,
+    correction: `$${expr}$ est le produit de $${exp}$ facteurs égaux à $${base}$.\n\n$$${expr} = ${fac} = ${_qBig(val)}$$` + (post ? `\n\n${post}` : '')
+  };
+};
+
+
+// ── SF 52 : Multiplier des puissances d'un même nombre ─────────────────────
+G[52] = () => {
+  let base, exps, bare;
+  do {
+    base = pick([2, 3, 4, 5, 6, 7, 10, -2, -3]);
+    const nf = pick([2, 2, 2, 3]);
+    exps = Array.from({ length: nf }, () => rand(2, 8));
+    bare = Math.random() < 0.15 ? rand(0, nf - 1) : -1;          // un facteur écrit sans exposant (exposant 1)
+    if (bare >= 0) exps[bare] = 1;
+  } while (exps.reduce((s, e) => s + e, 0) > 15);
+  const b = _sg(base), S = exps.reduce((s, e) => s + e, 0);
+  const show = (e, i) => (i === bare ? `${b}` : `${b}^{${e}}`);
+  const expr = exps.map(show).join(' \\times ');
+  const chain = [expr];
+  if (bare >= 0) chain.push(exps.map(e => `${b}^{${e}}`).join(' \\times '));
+  chain.push(`${b}^{${exps.join(' + ')}}`, `${b}^{${S}}`);
+  return {
+    question: `Écrire sous la forme d'une seule puissance :\n\n$$${expr}$$`,
+    correction: `Pour multiplier des puissances d'un même nombre, on garde ce nombre et on additionne les exposants : $a^m \\times a^n = a^{m+n}$.\n\n$$${chain.join(' = ')}$$`
+  };
+};
+
+
+// ── SF 53 : Multiplier deux nombres d'une même puissance ───────────────────
+G[53] = () => {
+  let a, b, n;
+  do { [a, b] = pick([[2, 5], [3, 4], [2, 3], [4, 5], [2, 4], [3, 5], [2, 7], [3, 6], [5, 6], [2, 6], [3, 7]]); n = rand(2, 4); } while ((a * b) ** n > 200000);
+  if (Math.random() < 0.5) [a, b] = [b, a];
+  const expr = `${a}^{${n}} \\times ${b}^{${n}}`;
+  return {
+    question: `Écrire sous la forme d'une seule puissance, puis calculer :\n\n$$${expr}$$`,
+    correction: `Lorsque deux puissances ont le même exposant, on multiplie les nombres et on garde l'exposant : $a^n \\times b^n = (a \\times b)^n$.\n\n$$${expr} = (${a} \\times ${b})^{${n}} = ${a * b}^{${n}} = ${_qBig((a * b) ** n)}$$`
+  };
+};
+
+
+// ── SF 54 : Calculer la racine carrée d'un nombre ──────────────────────────
+G[54] = () => {
+  const head = `La racine carrée d'un nombre positif $a$ est le nombre positif dont le carré est égal à $a$.`;
+  if (Math.random() < 0.15) {
+    const [sq, r] = pick([[0.25, 0.5], [0.04, 0.2], [0.09, 0.3], [0.16, 0.4], [0.36, 0.6], [0.49, 0.7], [0.64, 0.8], [0.81, 0.9], [1.21, 1.1], [1.44, 1.2], [1.69, 1.3], [2.25, 1.5]]);
+    return {
+      question: `Calculer :\n\n$$\\sqrt{${_qDec(sq)}}$$`,
+      correction: `${head}\n\n$$\\sqrt{${_qDec(sq)}} = ${_qDec(r)} \\quad \\text{car} \\quad ${_qDec(r)}^2 = ${_qDec(sq)}$$`
+    };
+  }
+  const k = Math.random() < 0.12 ? pick([20, 25, 30]) : rand(2, 15), sq = k * k;
+  return {
+    question: `Calculer :\n\n$$\\sqrt{${sq}}$$`,
+    correction: `${head}\n\n$$\\sqrt{${sq}} = ${k} \\quad \\text{car} \\quad ${k}^2 = ${sq}$$`
+  };
+};
+
+
+// ── SF 55 : Encadrer une racine carrée ─────────────────────────────────────
+G[55] = () => {
+  let n, k;
+  do { n = rand(2, 150); k = Math.floor(Math.sqrt(n)); } while (k * k === n);
+  const lo = k * k, hi = (k + 1) * (k + 1);
+  return {
+    question: `Encadrer $\\sqrt{${n}}$ par deux nombres entiers consécutifs.`,
+    correction: `On cherche les deux carrés parfaits consécutifs qui encadrent $${n}$ : $${k}^2 = ${lo}$ et $${k + 1}^2 = ${hi}$.\n\n$$${lo} < ${n} < ${hi}$$\n\nLa racine carrée conserve l'ordre, donc :\n\n$$\\sqrt{${lo}} < \\sqrt{${n}} < \\sqrt{${hi}}$$\n\nSoit :\n\n$$${k} < \\sqrt{${n}} < ${k + 1}$$`
+  };
+};
 const CHAPTERS = [
   {num:1,title:"Nombres relatifs",skills:[[11,"Additionner/soustraire des nombres relatifs"],[12,"Multiplier deux nombres relatifs"],[13,"Diviser deux nombres relatifs"],[14,"Effectuer un calcul complexe de nombres relatifs"]]},
   {num:2,title:"Arithmétique",skills:[[21,"Identifier si un nombre est multiple/diviseur d’un autre"],[22,"Déterminer la liste des diviseurs d’un nombre"],[23,"Reconnaitre un nombre premier"],[24,"Décomposer un nombre en produit de facteurs premiers"]]},
+  {num:3,title:"Nombres rationnels",locked:true,skills:[[31,"Additionner/soustraire deux fractions"],[32,"Simplifier une fraction avec la décomposition en facteurs premiers"],[33,"Multiplier deux fractions"],[34,"Déterminer l’inverse d’un nombre"],[35,"Diviser deux fractions"],[36,"Effectuer un calcul complexe de nombres rationnels"]]},
+  {num:4,title:"Translations",locked:true,skills:[[41,"Démontrer que des triangles sont égaux"],[42,"Construire une figure par translation"]]},
+  {num:5,title:"Puissances",locked:true,skills:[[51,"Calculer la puissance d’un nombre"],[52,"Multiplier des puissances d’un même nombre"],[53,"Multiplier deux nombres d’une même puissance"],[54,"Calculer la racine carrée d’un nombre"],[55,"Encadrer une racine carrée"]]},
 ];
+// ── Chapitres verrouillés (locked:true) ────────────────────────────────────
+//  • Élèves : ces chapitres sont retirés de CHAPTERS, donc le reste du site les ignore.
+//    Seuls leurs titres apparaissent, grisés, dans le menu de gauche.
+//  • Prof : ouvre « …/#prof » une fois sur l'appareil → tout est visible (« …/#prof-off » pour désactiver).
+const PROF = (() => {
+  try {
+    const h = location.hash;
+    if (h === '#prof' || h === '#prof-off') {
+      if (h === '#prof') localStorage.setItem('sf4_prof', '1'); else localStorage.removeItem('sf4_prof');
+      history.replaceState(null, '', location.pathname + location.search + '#aujourdhui');
+    }
+    return localStorage.getItem('sf4_prof') === '1';
+  } catch (e) { return false; }
+})();
+window.addEventListener('hashchange', () => { if (location.hash === '#prof' || location.hash === '#prof-off') location.reload(); });
+const UPCOMING = CHAPTERS.filter(c => c.locked);
+if (!PROF) CHAPTERS.splice(0, CHAPTERS.length, ...CHAPTERS.filter(c => !c.locked));
 const ALL_SKILLS = CHAPTERS.flatMap(ch=>ch.skills.map(([code,name])=>({code,name})));
 
 // ── BUILD SIDEBAR ─────────────────────────────────────────────────────────────
@@ -1048,7 +1500,20 @@ const KW={
   21:'multiple multiples diviseur diviseurs divisible divise identifier',
   22:'diviseur diviseurs liste lister déterminer',
   23:'premier premiers reconnaître',
-  24:'décomposition décomposer produit facteur facteurs premier premiers'
+  24:'décomposition décomposer produit facteur facteurs premier premiers',
+  31:'fraction fractions addition additionner soustraction soustraire',
+  32:'fraction fractions simplifier simplification décomposition facteurs premiers',
+  33:'fraction fractions multiplication multiplier produit',
+  34:'inverse inverses déterminer',
+  35:'fraction fractions division diviser quotient',
+  36:'calcul calculer complexe rationnel rationnels fraction fractions',
+  41:'triangle triangles égaux égal égalité démontrer',
+  42:'translation translations figure construire image',
+  51:'puissance puissances calculer exposant',
+  52:'puissance puissances multiplier exposant',
+  53:'puissance puissances multiplier exposant',
+  54:'racine racines carré carrée calculer',
+  55:'racine racines carré carrée encadrer encadrement'
 };
 const toks=t=>norm(t).split(/[^a-z0-9]+/).filter(Boolean);
 const stem=w=>w.length>3?w.replace(/[sx]$/,''):w;
@@ -1352,6 +1817,7 @@ function fBuildTex(corrOnly){
 \\usepackage[a4paper,margin=1.8cm]{geometry}
 \\usepackage{enumitem}
 \\usepackage{multicol}
+\\usepackage{cancel}
 \\pagestyle{empty}
 \\setlength{\\parindent}{0pt}
 \\setlength{\\parskip}{0.4em}
@@ -1423,7 +1889,6 @@ function fichePage(){
   document.querySelectorAll('.ch').forEach(d=>d.querySelector('.ch-t').classList.remove('on'));
   initFiche();
 }
-
 // ── Thème clair / sombre (bouton en haut à droite, choix mémorisé) ──
 (function(){
   const KEY='sf4_theme',root=document.documentElement;
@@ -1445,7 +1910,21 @@ function fichePage(){
   });
   paint();
 })();
-
+// ── Chapitres à venir : titres grisés (élèves) / repère « masqué » (mode prof) + mots-clés de recherche ──
+(function(){
+  const nav = $('nav');
+  if (!PROF && UPCOMING.length) {
+    nav.insertAdjacentHTML('beforeend', UPCOMING.map(c => `<div class="chup" title="Bientôt disponible"><div class="ch-t"><b>${c.num}</b><span>${c.title}</span></div></div>`).join(''));
+    const q = $('q-search'), sync = () => nav.querySelectorAll('.chup').forEach(e => e.style.display = q.value.trim() ? 'none' : '');
+    q.addEventListener('input', sync);
+    q.addEventListener('keydown', () => setTimeout(sync, 0));
+    $('q-clear').addEventListener('click', () => setTimeout(sync, 0));
+  }
+  if (PROF) UPCOMING.forEach(c => {
+    const s = document.querySelector(`.ch[data-n="${c.num}"] .ch-t span`);
+    if (s) s.insertAdjacentHTML('beforeend', ' <small class="lk">masqué</small>');
+  });
+})();
 function route(){
   const h=location.hash.slice(1);let html;
   cur=null;closeModal();
