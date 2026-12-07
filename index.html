@@ -678,7 +678,11 @@ function _qAddLines(f, op, g, short, mul) {
 function _qMulLines(f, g, short, mul) {
   const N = f.n * g.n, D = f.d * g.d, r = _qRed({ n: N, d: D });
   const lines = [`\\dfrac{${f.n} \\times ${_sg(g.n)}}{${f.d} \\times ${g.d}}`];
-  if (short) { lines.push(_qIn(r)); return { lines, res: r }; }
+  if (short) {                                   // on calcule le produit AVANT de simplifier
+    if (D === 1) lines.push(_qIn(r));
+    else { lines.push(`\\dfrac{${N}}{${D}}`); if (r.d !== D) lines.push(_qIn(r)); }
+    return { lines, res: r };
+  }
   lines.push(`\\dfrac{${N}}{${D}}`);
   if (r.d !== D) lines.push(_qSimp(N, D, r, mul));
   lines.push(_qTex(r));
