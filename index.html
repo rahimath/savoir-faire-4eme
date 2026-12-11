@@ -827,7 +827,7 @@ G[13] = () => {
 };
 
 G[14] = () => {
-  const type = pick([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]);
+  const type = pick([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25]);
   const op = pick(['+', '-']);
   const why = (x, y, w) => (x < 0) === (y < 0)
     ? `$${x}$ et $${y}$ ont le même signe, donc le ${w} est positif.`
@@ -971,7 +971,7 @@ G[14] = () => {
       `${op2 === '+' ? t1 + r : t1 - r}`
     ];
     intro = `On calcule d'abord les deux multiplications (priorité opératoire).\n\nPour $${_sg(b)} \\times ${_sg(c)}$ : ${why(b, c, 'produit')} Pour $${_sg(d)} \\times ${_sg(e)}$ : ${why(d, e, 'produit')} Ensuite, on calcule de gauche à droite.`;
-  } else {                     // (a ± b) ÷ c ± d                               (NOUVEAU)
+  } else if (type === 15) {    // (a ± b) ÷ c ± d
     const op2 = pick(['+', '-']);
     let a, b, inner, c = 0, tries = 0;
     do {
@@ -992,6 +992,154 @@ G[14] = () => {
       `${op2 === '+' ? q + d : q - d}`
     ];
     intro = `On commence par le calcul entre parenthèses, puis la division (priorité opératoire).\n\n${why(inner, c, 'quotient')} Ensuite, on calcule de gauche à droite.`;
+  } else if (type === 16) {    // a × b × c ± d                                 (NOUVEAU)
+    const a = _rnAbs(2, 5), b = _rnAbs(2, 5), c = _rnAbs(2, 5), d = _rn(-20, 20), p1 = a * b, p2 = p1 * c;
+    expr = `${_sg(a)} \\times ${_sg(b)} \\times ${_sg(c)} ${op} ${_sg(d)}`;
+    lines = [expr, `${_sg(p1)} \\times ${_sg(c)} ${op} ${_sg(d)}`, `${p2} ${op} ${_sg(d)}`, `${p2} ${_simp(op, d)}`, `${op === '+' ? p2 + d : p2 - d}`];
+    intro = `On commence par les multiplications, de gauche à droite (priorité opératoire).\n\nPour $${_sg(a)} \\times ${_sg(b)}$ : ${why(a, b, 'produit')} Pour $${_sg(p1)} \\times ${_sg(c)}$ : ${why(p1, c, 'produit')}`;
+  } else if (type === 17) {    // a ÷ b × c ± d   ou   a × b ÷ c ± d             (NOUVEAU)
+    const d = _rn(-20, 20);
+    if (Math.random() < 0.5) {
+      const b = _rnAbs(2, 6), q = _rn(-9, 9), a = b * q, c = _rnAbs(2, 6), m = q * c;
+      expr = `${_sg(a)} \\div ${_sg(b)} \\times ${_sg(c)} ${op} ${_sg(d)}`;
+      lines = [expr, `${_sg(q)} \\times ${_sg(c)} ${op} ${_sg(d)}`, `${m} ${op} ${_sg(d)}`, `${m} ${_simp(op, d)}`, `${op === '+' ? m + d : m - d}`];
+      intro = `On calcule d'abord la division, puis la multiplication, de gauche à droite (priorité opératoire).\n\nPour $${_sg(a)} \\div ${_sg(b)}$ : ${why(a, b, 'quotient')} Pour $${_sg(q)} \\times ${_sg(c)}$ : ${why(q, c, 'produit')}`;
+    } else {
+      const a = _rnAbs(2, 9), b = _rnAbs(2, 9), p = a * b;
+      const c = pick([2, 3, 4, 5, 6, 7, 8, 9].filter(k => Math.abs(p) % k === 0)) * (Math.random() < 0.5 ? -1 : 1), q = p / c;
+      expr = `${_sg(a)} \\times ${_sg(b)} \\div ${_sg(c)} ${op} ${_sg(d)}`;
+      lines = [expr, `${_sg(p)} \\div ${_sg(c)} ${op} ${_sg(d)}`, `${q} ${op} ${_sg(d)}`, `${q} ${_simp(op, d)}`, `${op === '+' ? q + d : q - d}`];
+      intro = `On calcule d'abord la multiplication, puis la division, de gauche à droite (priorité opératoire).\n\nPour $${_sg(a)} \\times ${_sg(b)}$ : ${why(a, b, 'produit')} Pour $${_sg(p)} \\div ${_sg(c)}$ : ${why(p, c, 'quotient')}`;
+    }
+  } else if (type === 18) {    // (a ± b) × (c ± d) ± e                         (NOUVEAU)
+    const o1 = pick(['+', '-']), o2 = pick(['+', '-']);
+    let a, b, c, d, i1, i2;
+    do {
+      a = _rn(-9, 9); b = _rn(-9, 9); c = _rn(-9, 9); d = _rn(-9, 9);
+      i1 = o1 === '+' ? a + b : a - b; i2 = o2 === '+' ? c + d : c - d;
+    } while (i1 === 0 || i2 === 0 || Math.abs(i1) > 9 || Math.abs(i2) > 9);
+    const e = _rn(-20, 20), p = i1 * i2;
+    expr = `(${a} ${o1} ${_sg(b)}) \\times (${c} ${o2} ${_sg(d)}) ${op} ${_sg(e)}`;
+    lines = [
+      expr,
+      `(${a} ${_simp(o1, b)}) \\times (${c} ${_simp(o2, d)}) ${op} ${_sg(e)}`,
+      `${_sg(i1)} \\times ${_sg(i2)} ${op} ${_sg(e)}`,
+      `${p} ${op} ${_sg(e)}`,
+      `${p} ${_simp(op, e)}`,
+      `${op === '+' ? p + e : p - e}`
+    ];
+    intro = `On calcule d'abord les deux parenthèses, puis la multiplication (priorité opératoire).\n\n${why(i1, i2, 'produit')} Ensuite, on calcule de gauche à droite.`;
+  } else if (type === 19) {    // (a ± b) ÷ (c ± d)                             (NOUVEAU)
+    const o1 = pick(['+', '-']), o2 = pick(['+', '-']);
+    let a, b, c, d, i1, i2, q;
+    do {
+      c = _rn(-9, 9); d = _rn(-9, 9); i2 = o2 === '+' ? c + d : c - d;
+      q = _rn(-9, 9); i1 = q * i2;
+      a = _rn(-15, 15); b = o1 === '+' ? i1 - a : a - i1;
+    } while (Math.abs(i2) < 2 || Math.abs(i2) > 6 || Math.abs(i1) > 40 || b === 0 || Math.abs(b) > 20);
+    expr = `(${a} ${o1} ${_sg(b)}) \\div (${c} ${o2} ${_sg(d)})`;
+    lines = [expr, `(${a} ${_simp(o1, b)}) \\div (${c} ${_simp(o2, d)})`, `${_sg(i1)} \\div ${_sg(i2)}`, `${q}`];
+    intro = `On calcule d'abord les deux parenthèses, puis on divise.\n\n${why(i1, i2, 'quotient')}`;
+  } else if (type === 20) {    // a ± b × c ± d ÷ e                             (NOUVEAU)
+    const o2 = pick(['+', '-']);
+    const a = _rn(-15, 15), b = _rnAbs(2, 6), c = _rnAbs(2, 6), e = _rnAbs(2, 6), q = _rn(-9, 9), d = e * q, p = b * c;
+    const t1 = op === '+' ? a + p : a - p;
+    expr = `${a} ${op} ${_sg(b)} \\times ${_sg(c)} ${o2} ${_sg(d)} \\div ${_sg(e)}`;
+    lines = [
+      expr,
+      `${a} ${op} ${_sg(p)} ${o2} ${_sg(q)}`,
+      `${a} ${_simp(op, p)} ${_simp(o2, q)}`,
+      `${t1} ${_simp(o2, q)}`,
+      `${o2 === '+' ? t1 + q : t1 - q}`
+    ];
+    intro = `On calcule d'abord la multiplication et la division (priorité opératoire).\n\nPour $${_sg(b)} \\times ${_sg(c)}$ : ${why(b, c, 'produit')} Pour $${_sg(d)} \\div ${_sg(e)}$ : ${why(d, e, 'quotient')} Ensuite, on calcule de gauche à droite.`;
+  } else if (type === 21) {    // [a ± (b ± c)] × d                             (NOUVEAU)
+    const o1 = pick(['+', '-']), o2 = pick(['+', '-']);
+    let a, b, c, i, m;
+    do {
+      b = _rn(-9, 9); c = _rn(-9, 9); i = o2 === '+' ? b + c : b - c;
+      a = _rn(-9, 9); m = o1 === '+' ? a + i : a - i;
+    } while (i === 0 || Math.abs(i) > 9 || m === 0 || Math.abs(m) > 12);
+    const d = _rnAbs(2, 6);
+    expr = `\\left[${a} ${o1} (${b} ${o2} ${_sg(c)})\\right] \\times ${_sg(d)}`;
+    lines = [
+      expr,
+      `\\left[${a} ${o1} (${b} ${_simp(o2, c)})\\right] \\times ${_sg(d)}`,
+      `\\left[${a} ${o1} ${_sg(i)}\\right] \\times ${_sg(d)}`,
+      `\\left[${a} ${_simp(o1, i)}\\right] \\times ${_sg(d)}`,
+      `${_sg(m)} \\times ${_sg(d)}`,
+      `${m * d}`
+    ];
+    intro = `On commence par les parenthèses, puis par les crochets, puis on multiplie.\n\n${why(m, d, 'produit')}`;
+  } else if (type === 22) {    // a ± b × (c ± d × e)                           (NOUVEAU)
+    const o2 = pick(['+', '-']);
+    let c, d, e, p, i;
+    do {
+      c = _rn(-9, 9); d = _rnAbs(2, 5); e = _rnAbs(2, 5); p = d * e;
+      i = o2 === '+' ? c + p : c - p;
+    } while (i === 0 || Math.abs(i) > 12);
+    const a = _rn(-15, 15), b = _rnAbs(2, 4), q = b * i;
+    expr = `${a} ${op} ${_sg(b)} \\times (${c} ${o2} ${_sg(d)} \\times ${_sg(e)})`;
+    lines = [
+      expr,
+      `${a} ${op} ${_sg(b)} \\times (${c} ${o2} ${_sg(p)})`,
+      `${a} ${op} ${_sg(b)} \\times (${c} ${_simp(o2, p)})`,
+      `${a} ${op} ${_sg(b)} \\times ${_sg(i)}`,
+      `${a} ${op} ${_sg(q)}`,
+      `${a} ${_simp(op, q)}`,
+      `${op === '+' ? a + q : a - q}`
+    ];
+    intro = `On commence par le calcul entre parenthèses (en respectant la priorité de la multiplication), puis on multiplie.\n\nPour $${_sg(d)} \\times ${_sg(e)}$ : ${why(d, e, 'produit')} Pour $${_sg(b)} \\times ${_sg(i)}$ : ${why(b, i, 'produit')} Ensuite, on calcule de gauche à droite.`;
+  } else if (type === 23) {    // (a ± b × c) × (d ± e)                         (NOUVEAU)
+    const o1 = pick(['+', '-']), o2 = pick(['+', '-']);
+    let a, b, c, d, e, p, i1, i2;
+    do {
+      a = _rn(-12, 12); b = _rnAbs(2, 5); c = _rnAbs(2, 5); p = b * c;
+      i1 = o1 === '+' ? a + p : a - p;
+      d = _rn(-9, 9); e = _rn(-9, 9); i2 = o2 === '+' ? d + e : d - e;
+    } while (i1 === 0 || Math.abs(i1) > 15 || i2 === 0 || Math.abs(i2) > 6);
+    expr = `(${a} ${o1} ${_sg(b)} \\times ${_sg(c)}) \\times (${d} ${o2} ${_sg(e)})`;
+    lines = [
+      expr,
+      `(${a} ${o1} ${_sg(p)}) \\times (${d} ${o2} ${_sg(e)})`,
+      `(${a} ${_simp(o1, p)}) \\times (${d} ${_simp(o2, e)})`,
+      `${_sg(i1)} \\times ${_sg(i2)}`,
+      `${i1 * i2}`
+    ];
+    intro = `On calcule d'abord les deux parenthèses (dans la première, on commence par la multiplication), puis on multiplie.\n\nPour $${_sg(b)} \\times ${_sg(c)}$ : ${why(b, c, 'produit')} Pour $${_sg(i1)} \\times ${_sg(i2)}$ : ${why(i1, i2, 'produit')}`;
+  } else if (type === 24) {    // a ± b × c ± d × e ± f                         (NOUVEAU)
+    const o2 = pick(['+', '-']), o3 = pick(['+', '-']);
+    const a = _rn(-12, 12), b = _rnAbs(2, 5), c = _rnAbs(2, 5), d = _rnAbs(2, 5), e = _rnAbs(2, 5), f = _rn(-12, 12);
+    const p = b * c, r = d * e, t1 = op === '+' ? a + p : a - p, t2 = o2 === '+' ? t1 + r : t1 - r;
+    expr = `${a} ${op} ${_sg(b)} \\times ${_sg(c)} ${o2} ${_sg(d)} \\times ${_sg(e)} ${o3} ${_sg(f)}`;
+    lines = [
+      expr,
+      `${a} ${op} ${_sg(p)} ${o2} ${_sg(r)} ${o3} ${_sg(f)}`,
+      `${a} ${_simp(op, p)} ${_simp(o2, r)} ${_simp(o3, f)}`,
+      `${t1} ${_simp(o2, r)} ${_simp(o3, f)}`,
+      `${t2} ${_simp(o3, f)}`,
+      `${o3 === '+' ? t2 + f : t2 - f}`
+    ];
+    intro = `On calcule d'abord les deux multiplications (priorité opératoire).\n\nPour $${_sg(b)} \\times ${_sg(c)}$ : ${why(b, c, 'produit')} Pour $${_sg(d)} \\times ${_sg(e)}$ : ${why(d, e, 'produit')} Ensuite, on calcule de gauche à droite.`;
+  } else {                     // (a × b ± c × d) ÷ e                           (NOUVEAU)
+    let a, b, c, d, p, r, inner, e = 0, tries = 0;
+    do {
+      a = _rnAbs(2, 6); b = _rnAbs(2, 6); c = _rnAbs(2, 6); d = _rnAbs(2, 6);
+      p = a * b; r = c * d; inner = op === '+' ? p + r : p - r;
+      const divs = [2, 3, 4, 5, 6, 7, 8, 9].filter(k => inner !== 0 && Math.abs(inner) % k === 0);
+      e = divs.length ? pick(divs) * (Math.random() < 0.5 ? -1 : 1) : 0;
+    } while ((e === 0 || Math.abs(inner) > 60) && ++tries < 1000);
+    if (e === 0) { a = 3; b = 4; c = 2; d = 3; p = 12; r = 6; inner = op === '+' ? 18 : 6; e = 3; }   // sécurité
+    const q = inner / e;
+    expr = `(${_sg(a)} \\times ${_sg(b)} ${op} ${_sg(c)} \\times ${_sg(d)}) \\div ${_sg(e)}`;
+    lines = [
+      expr,
+      `(${p} ${op} ${_sg(r)}) \\div ${_sg(e)}`,
+      `(${p} ${_simp(op, r)}) \\div ${_sg(e)}`,
+      `${_sg(inner)} \\div ${_sg(e)}`,
+      `${q}`
+    ];
+    intro = `On commence par le calcul entre parenthèses, en commençant par les deux multiplications, puis on divise.\n\nPour $${_sg(a)} \\times ${_sg(b)}$ : ${why(a, b, 'produit')} Pour $${_sg(c)} \\times ${_sg(d)}$ : ${why(c, d, 'produit')} Pour $${_sg(inner)} \\div ${_sg(e)}$ : ${why(inner, e, 'quotient')}`;
   }
 
   return {
@@ -1251,7 +1399,7 @@ G[34] = () => {
     const n = _rnAbs(2, 12), inv = { n: n < 0 ? -1 : 1, d: Math.abs(n) };
     const invTex = n < 0 ? `\\left(${_qTex(inv)}\\right)` : _qTex(inv);
     return {
-      question: `Déterminer l'inverse de $${n}$`,
+      question: `Déterminer l'inverse de :\n\n$$${n}$$`,
       correction: `${head}\n\n$$${_sg(n)} \\times ${invTex} = 1$$\n\nL'inverse de $${n}$ est $${_qTex(inv)}$`
     };
   }
@@ -1260,13 +1408,13 @@ G[34] = () => {
     const f = { n: s * n, d }, inv = { n: s * d, d: n };
     const w = x => s < 0 ? `\\left(${_qTex(x)}\\right)` : _qTex(x);
     return {
-      question: `Déterminer l'inverse de $${_qTex(f)}$`,
+      question: `Déterminer l'inverse de :\n\n$$${_qTex(f)}$$`,
       correction: `L'inverse d'une fraction s'obtient en échangeant son numérateur et son dénominateur (le signe ne change pas). On vérifie :\n\n$$${w(f)} \\times ${s < 0 ? `\\left(-\\dfrac{${d}}{${n}}\\right)` : `\\dfrac{${d}}{${n}}`} = \\dfrac{${n} \\times ${d}}{${d} \\times ${n}} = 1$$\n\nL'inverse de $${_qTex(f)}$ est $${_qTex(inv)}$`
     };
   }
   const [x, y] = pick([[0.5, 2], [0.2, 5], [0.25, 4], [0.1, 10], [0.4, 2.5], [2.5, 0.4], [1.25, 0.8], [0.125, 8], [4, 0.25], [5, 0.2]]);
   return {                                         // décimal
-    question: `Déterminer l'inverse de $${_qDec(x)}$`,
+    question: `Déterminer l'inverse de :\n\n$$${_qDec(x)}$$`,
     correction: `${head}\n\n$$${_qDec(x)} \\times ${_qDec(y)} = 1$$\n\nL'inverse de $${_qDec(x)}$ est $${_qDec(y)}$`
   };
 };
@@ -1546,12 +1694,157 @@ G[55] = () => {
     correction: `On cherche les deux carrés parfaits consécutifs qui encadrent $${n}$ : $${k}^2 = ${lo}$ et $${k + 1}^2 = ${hi}$.\n\n$$${lo} < ${n} < ${hi}$$\n\nLa racine carrée conserve l'ordre, donc :\n\n$$\\sqrt{${lo}} < \\sqrt{${n}} < \\sqrt{${hi}}$$\n\nSoit :\n\n$$${k} < \\sqrt{${n}} < ${k + 1}$$`
   };
 };
+// ══ CHAPITRE 6 : Théorème de Pythagore ═══════════════════════════════════════
+// Outils propres au chapitre 6
+const _pyNames = () => {                                // 3 lettres distinctes, rangées dans l'ordre alphabétique
+  const L = 'ABCDEFGHJKLMNPRSTUVXYZ'.split('');
+  const r = [];
+  while (r.length < 3) { const c = pick(L); if (!r.includes(c)) r.push(c); }
+  return r.sort();
+};
+const _pySeg = (a, b) => a < b ? a + b : b + a;         // [AB] : lettres dans l'ordre alphabétique
+const _pyPerf = n => Number.isInteger(Math.sqrt(n));
+const _pyCm = x => `${String(x).replace('.', '{,}')}\\text{ cm}`;
+const _pyTriples = [[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [20, 21, 29], [9, 40, 41]];
+// Triplet pythagoricien (a, b, c) avec c = hypoténuse, multiplié par k
+const _pyTriple = (maxC) => {
+  let t, k, c;
+  do { t = pick(_pyTriples); k = rand(1, 4); c = t[2] * k; } while (c > maxC);
+  return t.map(v => v * k);
+};
+
+// Figure : triangle rectangle de forme et d'orientation aléatoires (angle droit en n[rv])
+const _pyFigure = (n, rv) => {
+  const W = 330, H = 230, pad = 34;
+  const alpha = rand(22, 68) * Math.PI / 180;           // angle en l'un des deux sommets non droits
+  let pts = [[0, 0], [1, 0], [0, Math.tan(alpha)]];     // sommet de l'angle droit en (0 ; 0)
+  const th = Math.random() * 2 * Math.PI, mir = Math.random() < 0.5 ? -1 : 1;
+  pts = pts.map(([x, y]) => { x *= mir; return [x * Math.cos(th) - y * Math.sin(th), x * Math.sin(th) + y * Math.cos(th)]; });
+  const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const sc = Math.min((W - 2 * pad) / Math.max(x1 - x0, 1e-6), (H - 2 * pad) / Math.max(y1 - y0, 1e-6));
+  const ox = (W - (x1 - x0) * sc) / 2 - x0 * sc, oy = (H - (y1 - y0) * sc) / 2 + y1 * sc;
+  const P = pts.map(([x, y]) => ({ x: ox + x * sc, y: oy - y * sc }));
+  const names = [n[rv], ...n.filter((_, i) => i !== rv)];   // names[0] : sommet de l'angle droit
+  const g = { x: (P[0].x + P[1].x + P[2].x) / 3, y: (P[0].y + P[1].y + P[2].y) / 3 };
+  const unit = (a, b) => { const dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy); return { x: dx / l, y: dy / l }; };
+  const u = unit(P[0], P[1]), v = unit(P[0], P[2]), s = Math.min(16, 0.28 * sc * Math.min(1, Math.tan(alpha), 1 / Math.tan(alpha)) + 8);
+  const f = z => z.toFixed(1);
+  const mark = [P[0], { x: P[0].x + u.x * s, y: P[0].y + u.y * s }, { x: P[0].x + (u.x + v.x) * s, y: P[0].y + (u.y + v.y) * s }, { x: P[0].x + v.x * s, y: P[0].y + v.y * s }];
+  let svg = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:${W}px;display:block;margin:10px auto;">`;
+  svg += `<polygon points="${P.map(p => `${f(p.x)},${f(p.y)}`).join(' ')}" fill="none" stroke="#1a1714" stroke-width="1.8" stroke-linejoin="round"/>`;
+  svg += `<polyline points="${mark.slice(1).map(p => `${f(p.x)},${f(p.y)}`).join(' ')}" fill="none" stroke="#c0392b" stroke-width="1.5"/>`;
+  P.forEach((p, i) => {
+    const d = unit(g, p), o = 15;
+    svg += `<text x="${f(p.x + d.x * o)}" y="${f(p.y + d.y * o)}" font-family="Lora,serif" font-size="15" font-weight="600" font-style="italic" fill="#1a1714" text-anchor="middle" dominant-baseline="central">${names[i]}</text>`;
+  });
+  return svg + `</svg>`;
+};
+
+// ── SF 61 : Donner l'égalité de Pythagore d'un triangle rectangle ──────────
+G[61] = () => {
+  const n = _pyNames(), rv = rand(0, 2), name = n.join('');
+  const [a, b] = n.filter((_, i) => i !== rv);
+  const hyp = _pySeg(a, b), l1 = _pySeg(n[rv], a), l2 = _pySeg(n[rv], b);
+  const [m1, m2] = l1 < l2 ? [l1, l2] : [l2, l1];
+  return {
+    question: `Le triangle $${name}$ est rectangle en $${n[rv]}$.\n\n${_pyFigure(n, rv)}\n\nDonner l'égalité de Pythagore dans ce triangle`,
+    correction: `Le triangle $${name}$ est rectangle en $${n[rv]}$, donc son hypoténuse est le côté opposé à l'angle droit : $[${hyp}]$.\n\nD'après le théorème de Pythagore :\n\n$$${hyp}^2 = ${m1}^2 + ${m2}^2$$`
+  };
+};
+
+// ── SF 62 : Calculer la longueur de l'hypoténuse ───────────────────────────
+G[62] = () => {
+  const n = _pyNames(), rv = rand(0, 2), name = n.join('');
+  const [a, b] = n.filter((_, i) => i !== rv);
+  const hyp = _pySeg(a, b), l1 = _pySeg(n[rv], a), l2 = _pySeg(n[rv], b);
+  let x, y, h2, exact;
+  if (Math.random() < 0.5) {                            // valeur exacte (triplet pythagoricien)
+    [x, y] = _pyTriple(40).slice(0, 2); h2 = x * x + y * y; exact = true;
+  } else {                                              // valeur à arrondir au dixième
+    do { x = rand(2, 15); y = rand(2, 15); h2 = x * x + y * y; } while (_pyPerf(h2) || x === y);
+    exact = false;
+  }
+  if (Math.random() < 0.5) [x, y] = [y, x];
+  const h = Math.sqrt(h2);
+  const fin = exact
+    ? `${hyp} &= \\sqrt{${h2}} = ${_pyCm(h)}`
+    : `${hyp} &= \\sqrt{${h2}} \\approx ${_pyCm(h.toFixed(1))}`;
+  const note = `\n\nDonc, la longueur $${hyp}$ vaut ${exact ? '' : 'environ '}$${_pyCm(exact ? h : h.toFixed(1))}$.`;
+  return {
+    question: `$${name}$ est un triangle rectangle en $${n[rv]}$ tel que $${l1} = ${_pyCm(x)}$ et $${l2} = ${_pyCm(y)}$.\n\nCalculer la longueur $${hyp}$${exact ? '' : ' (arrondir au dixième)'}`,
+    correction: `On se place dans le triangle $${name}$ rectangle en $${n[rv]}$, d'hypoténuse $[${hyp}]$.  \nD'après le théorème de Pythagore, on a :\n\n$$\\begin{aligned}\n  ${hyp}^2 &= ${l1}^2 + ${l2}^2 \\\\[3pt]\n  &= ${x}^2 + ${y}^2 \\\\[3pt]\n  &= ${x * x} + ${y * y} \\\\[3pt]\n  &= ${h2} \\\\[3pt]\n  ${fin}\n\\end{aligned}$$${note}`
+  };
+};
+
+// ── SF 63 : Calculer la longueur d'un côté adjacent à l'angle droit ────────
+G[63] = () => {
+  const n = _pyNames(), rv = rand(0, 2), name = n.join('');
+  const [a, b] = n.filter((_, i) => i !== rv);
+  const hyp = _pySeg(a, b), l1 = _pySeg(n[rv], a), l2 = _pySeg(n[rv], b);
+  let c, known, c2, k2, exact;                         // c : hypoténuse, known : côté connu, k2 : carré du côté cherché
+  if (Math.random() < 0.5) {
+    const t = _pyTriple(40); c = t[2]; known = pick([t[0], t[1]]); exact = true;
+  } else {
+    do { c = rand(4, 16); known = rand(2, c - 1); k2 = c * c - known * known; } while (_pyPerf(k2));
+    exact = false;
+  }
+  c2 = c * c; k2 = c2 - known * known;
+  const unk = Math.sqrt(k2);
+  const [kn, un] = Math.random() < 0.5 ? [l1, l2] : [l2, l1];
+  const fin = exact
+    ? `${un} &= \\sqrt{${k2}} = ${_pyCm(unk)}`
+    : `${un} &= \\sqrt{${k2}} \\approx ${_pyCm(unk.toFixed(1))}`;
+  const note = `\n\nDonc, la longueur $${un}$ vaut ${exact ? '' : 'environ '}$${_pyCm(exact ? unk : unk.toFixed(1))}$.`;
+  const given = Math.random() < 0.5 ? [hyp, c, kn, known] : [kn, known, hyp, c];
+  return {
+    question: `$${name}$ est un triangle rectangle en $${n[rv]}$ tel que $${given[0]} = ${_pyCm(given[1])}$ et $${given[2]} = ${_pyCm(given[3])}$.\n\nCalculer la longueur $${un}$${exact ? '' : ' (arrondir au dixième)'}`,
+    correction: `On se place dans le triangle $${name}$ rectangle en $${n[rv]}$, d'hypoténuse $[${hyp}]$.  \nD'après le théorème de Pythagore, on a :\n\n$$\\begin{aligned}\n  ${hyp}^2 &= ${kn}^2 + ${un}^2 \\\\[3pt]\n  ${c}^2 &= ${known}^2 + ${un}^2 \\\\[3pt]\n  ${un}^2 &= ${c}^2 - ${known}^2 \\\\[3pt]\n  &= ${c2} - ${known * known} \\\\[3pt]\n  &= ${k2} \\\\[3pt]\n  ${fin}\n\\end{aligned}$$${note}`
+  };
+};
+
+// ── SF 64 : Déterminer si un triangle est rectangle ou non ─────────────────
+G[64] = () => {
+  const n = _pyNames(), name = n.join('');
+  const segs = [_pySeg(n[0], n[1]), _pySeg(n[1], n[2]), _pySeg(n[0], n[2])];
+  let L, right = Math.random() < 0.5;
+  if (right) L = _pyTriple(40);
+  else {
+    do {
+      if (Math.random() < 0.7) { const t = _pyTriple(30); L = [...t]; L[rand(0, 2)] += pick([-2, -1, 1, 1, 2]); }
+      else L = [rand(3, 15), rand(3, 15), rand(3, 20)];
+      const s = [...L].sort((p, q) => p - q);
+      right = s[0] * s[0] + s[1] * s[1] === s[2] * s[2];
+    } while (right || L.some(v => v < 2) || Math.max(...L) >= L.reduce((p, q) => p + q) - Math.max(...L));
+    right = false;
+  }
+  L = L.map(v => v);                                    // longueurs des trois côtés
+  // on mélange l'attribution aux côtés
+  const idx = [0, 1, 2].sort(() => Math.random() - 0.5);
+  const len = idx.map(i => L[i]);
+  const mx = Math.max(...len), im = len.indexOf(mx);
+  const big = segs[im], oth = segs.filter((_, i) => i !== im), ol = len.filter((_, i) => i !== im);
+  const d = len.map((v, i) => ({ s: segs[i], v }));
+  const enonce = `$${name}$ est un triangle tel que $${d[0].s} = ${_pyCm(d[0].v)}$, $${d[1].s} = ${_pyCm(d[1].v)}$ et $${d[2].s} = ${_pyCm(d[2].v)}$.`;
+  const sum = ol[0] * ol[0] + ol[1] * ol[1];
+  const rvName = n.find(c => !big.includes(c));
+  const corr = `Le plus grand côté est $[${big}]$. On compare $${big}^2$ avec $${oth[0]}^2 + ${oth[1]}^2$\n\n$$\\begin{aligned}\n  ${big}^2 &= ${mx}^2 = ${mx * mx} \\\\[3pt]\n  ${oth[0]}^2 + ${oth[1]}^2 &= ${ol[0]}^2 + ${ol[1]}^2 = ${ol[0] * ol[0]} + ${ol[1] * ol[1]} = ${sum}\n\\end{aligned}$$\n\n`;
+  return {
+    question: `${enonce}\n\nLe triangle $${name}$ est-il rectangle ?`,
+    correction: right
+      ? corr + `On constate que $${big}^2 = ${oth[0]}^2 + ${oth[1]}^2$\n\nD'après la réciproque du théorème de Pythagore, le triangle $${name}$ est rectangle en $${rvName}$`
+      : corr + `On constate que $${big}^2 \\neq ${oth[0]}^2 + ${oth[1]}^2$\n\nD'après la contraposée du théorème de Pythagore, le triangle $${name}$ n'est pas rectangle`
+  };
+};
+
+
 const CHAPTERS = [
   {num:1,title:"Nombres relatifs",skills:[[11,"Additionner/soustraire des nombres relatifs"],[12,"Multiplier deux nombres relatifs"],[13,"Diviser deux nombres relatifs"],[14,"Effectuer un calcul complexe de nombres relatifs"]]},
   {num:2,title:"Arithmétique",skills:[[21,"Identifier si un nombre est multiple/diviseur d’un autre"],[22,"Déterminer la liste des diviseurs d’un nombre"],[23,"Reconnaitre un nombre premier"],[24,"Décomposer un nombre en produit de facteurs premiers"]]},
   {num:3,title:"Nombres rationnels",locked:true,skills:[[31,"Additionner/soustraire deux fractions"],[32,"Simplifier une fraction avec la décomposition en facteurs premiers"],[33,"Multiplier deux fractions"],[34,"Déterminer l’inverse d’un nombre"],[35,"Diviser deux fractions"],[36,"Effectuer un calcul complexe de nombres rationnels"]]},
   {num:4,title:"Translations",locked:true,skills:[[41,"Démontrer que des triangles sont égaux"],[42,"Construire une figure par translation"]]},
   {num:5,title:"Puissances",locked:true,skills:[[51,"Calculer la puissance d’un nombre"],[52,"Multiplier des puissances d’un même nombre"],[53,"Multiplier deux nombres d’une même puissance"],[54,"Calculer la racine carrée d’un nombre"],[55,"Encadrer une racine carrée"]]},
+  {num:6,title:"Théorème de Pythagore",locked:true,skills:[[61,"Donner l’égalité de Pythagore d’un triangle rectangle"],[62,"Calculer la longueur de l’hypoténuse dans un triangle rectangle"],[63,"Calculer la longueur d’un côté adjacent dans un triangle rectangle"],[64,"Déterminer si un triangle est rectangle ou non"]]},
 ];
 // ── Chapitres verrouillés (locked:true) ────────────────────────────────────
 //  • Élèves : ces chapitres sont retirés de CHAPTERS, donc le reste du site les ignore.
@@ -1620,7 +1913,11 @@ const KW={
   52:'puissance puissances multiplier exposant',
   53:'puissance puissances multiplier exposant',
   54:'racine racines carré carrée calculer',
-  55:'racine racines carré carrée encadrer encadrement'
+  55:'racine racines carré carrée encadrer encadrement',
+  61:'pythagore théorème égalité triangle rectangle hypoténuse carré côtés angle droit',
+  62:'pythagore théorème hypoténuse calculer longueur triangle rectangle racine carrée',
+  63:'pythagore théorème côté adjacent angle droit calculer longueur triangle rectangle racine carrée',
+  64:'pythagore théorème réciproque contraposée triangle rectangle démontrer prouver savoir si'
 };
 const toks=t=>norm(t).split(/[^a-z0-9]+/).filter(Boolean);
 const stem=w=>w.length>3?w.replace(/[sx]$/,''):w;
