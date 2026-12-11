@@ -827,7 +827,7 @@ G[13] = () => {
 };
 
 G[14] = () => {
-  const type = pick([1, 2, 3, 4, 5, 6, 7]);
+  const type = pick([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]);
   const op = pick(['+', '-']);
   const why = (x, y, w) => (x < 0) === (y < 0)
     ? `$${x}$ et $${y}$ ont le même signe, donc le ${w} est positif.`
@@ -862,7 +862,7 @@ G[14] = () => {
     expr = `${_sg(a)} \\times ${_sg(b)} ${op} ${_sg(c)} \\times ${_sg(d)}`;
     lines = [expr, `${p} ${op} ${_sg(r)}`, `${p} ${_simp(op, r)}`, `${op === '+' ? p + r : p - r}`];
     intro = `On calcule d'abord les deux multiplications (priorité opératoire).\n\nPour $${_sg(a)} \\times ${_sg(b)}$ : ${why(a, b, 'produit')} Pour $${_sg(c)} \\times ${_sg(d)}$ : ${why(c, d, 'produit')}`;
-  } else if (type === 6) {     // a ± b × c ± d   (NOUVEAU)
+  } else if (type === 6) {     // a ± b × c ± d
     const op2 = pick(['+', '-']);
     const a = _rn(-15, 15), b = _rnAbs(2, 9), c = _rnAbs(2, 9), d = _rn(-15, 15), p = b * c;
     const t1 = op === '+' ? a + p : a - p;
@@ -876,7 +876,7 @@ G[14] = () => {
       `${res}`
     ];
     intro = `On commence par la multiplication (priorité opératoire).\n\n${why(b, c, 'produit')} Ensuite, on calcule de gauche à droite.`;
-  } else {                     // (a ± b) ÷ c   (NOUVEAU)
+  } else if (type === 7) {     // (a ± b) ÷ c
     let a, b, inner, c = 0, tries = 0;
     do {
       a = _rn(-15, 15); b = _rn(-15, 15);
@@ -889,6 +889,109 @@ G[14] = () => {
     expr = `(${a} ${op} ${_sg(b)}) \\div ${_sg(c)}`;
     lines = [expr, `(${a} ${_simp(op, b)}) \\div ${_sg(c)}`, `${_sg(inner)} \\div ${_sg(c)}`, `${q}`];
     intro = `On commence par le calcul entre parenthèses, puis on divise.\n\n${why(inner, c, 'quotient')}`;
+  } else if (type === 8) {     // a × (b ± c)                                   (NOUVEAU)
+    let b, c, inner;
+    do { b = _rn(-15, 15); c = _rn(-15, 15); inner = op === '+' ? b + c : b - c; } while (inner === 0 || Math.abs(inner) > 12);
+    const a = _rnAbs(2, 6);
+    expr = `${_sg(a)} \\times (${b} ${op} ${_sg(c)})`;
+    lines = [expr, `${_sg(a)} \\times (${b} ${_simp(op, c)})`, `${_sg(a)} \\times ${_sg(inner)}`, `${a * inner}`];
+    intro = `On commence par le calcul entre parenthèses, puis on multiplie.\n\n${why(a, inner, 'produit')}`;
+  } else if (type === 9) {     // (a ± b) × (c ± d)                             (NOUVEAU)
+    const op2 = pick(['+', '-']);
+    let a, b, c, d, i1, i2;
+    do {
+      a = _rn(-9, 9); b = _rn(-9, 9); c = _rn(-9, 9); d = _rn(-9, 9);
+      i1 = op === '+' ? a + b : a - b; i2 = op2 === '+' ? c + d : c - d;
+    } while (i1 === 0 || i2 === 0 || Math.abs(i1) > 9 || Math.abs(i2) > 9);
+    expr = `(${a} ${op} ${_sg(b)}) \\times (${c} ${op2} ${_sg(d)})`;
+    lines = [expr, `(${a} ${_simp(op, b)}) \\times (${c} ${_simp(op2, d)})`, `${_sg(i1)} \\times ${_sg(i2)}`, `${i1 * i2}`];
+    intro = `On calcule d'abord les deux parenthèses, puis on multiplie.\n\n${why(i1, i2, 'produit')}`;
+  } else if (type === 10) {    // a ± b × (c ± d)                               (NOUVEAU)
+    const op2 = pick(['+', '-']);
+    let c, d, inner;
+    do { c = _rn(-9, 9); d = _rn(-9, 9); inner = op2 === '+' ? c + d : c - d; } while (inner === 0 || Math.abs(inner) > 9);
+    const a = _rn(-15, 15), b = _rnAbs(2, 6), p = b * inner;
+    expr = `${a} ${op} ${_sg(b)} \\times (${c} ${op2} ${_sg(d)})`;
+    lines = [
+      expr,
+      `${a} ${op} ${_sg(b)} \\times (${c} ${_simp(op2, d)})`,
+      `${a} ${op} ${_sg(b)} \\times ${_sg(inner)}`,
+      `${a} ${op} ${_sg(p)}`,
+      `${a} ${_simp(op, p)}`,
+      `${op === '+' ? a + p : a - p}`
+    ];
+    intro = `On commence par le calcul entre parenthèses, puis la multiplication (priorité opératoire).\n\n${why(b, inner, 'produit')} Ensuite, on calcule de gauche à droite.`;
+  } else if (type === 11) {    // (a ± b) × c ± d                               (NOUVEAU)
+    const op2 = pick(['+', '-']);
+    let a, b, inner;
+    do { a = _rn(-9, 9); b = _rn(-9, 9); inner = op === '+' ? a + b : a - b; } while (inner === 0 || Math.abs(inner) > 12);
+    const c = _rnAbs(2, 6), d = _rn(-15, 15), p = inner * c;
+    expr = `(${a} ${op} ${_sg(b)}) \\times ${_sg(c)} ${op2} ${_sg(d)}`;
+    lines = [
+      expr,
+      `(${a} ${_simp(op, b)}) \\times ${_sg(c)} ${op2} ${_sg(d)}`,
+      `${_sg(inner)} \\times ${_sg(c)} ${op2} ${_sg(d)}`,
+      `${p} ${op2} ${_sg(d)}`,
+      `${p} ${_simp(op2, d)}`,
+      `${op2 === '+' ? p + d : p - d}`
+    ];
+    intro = `On commence par le calcul entre parenthèses, puis la multiplication (priorité opératoire).\n\n${why(inner, c, 'produit')} Ensuite, on calcule de gauche à droite.`;
+  } else if (type === 12) {    // a ÷ b ± c × d                                 (NOUVEAU)
+    const b = _rnAbs(2, 9), q = _rn(-9, 9), a = b * q, c = _rnAbs(2, 9), d = _rnAbs(2, 9), r = c * d;
+    expr = `${_sg(a)} \\div ${_sg(b)} ${op} ${_sg(c)} \\times ${_sg(d)}`;
+    lines = [expr, `${_sg(q)} ${op} ${_sg(r)}`, `${q} ${_simp(op, r)}`, `${op === '+' ? q + r : q - r}`];
+    intro = `On calcule d'abord la division et la multiplication (priorité opératoire).\n\nPour $${_sg(a)} \\div ${_sg(b)}$ : ${why(a, b, 'quotient')} Pour $${_sg(c)} \\times ${_sg(d)}$ : ${why(c, d, 'produit')}`;
+  } else if (type === 13) {    // (a × b ± c) ÷ d                               (NOUVEAU)
+    let a, b, c, d, q, N, p, tries = 0;
+    do {
+      a = _rnAbs(2, 9); b = _rnAbs(2, 9); d = _rnAbs(2, 9); q = _rn(-9, 9);
+      p = a * b; N = d * q;
+      c = op === '+' ? N - p : p - N;                                  // (p ± c) = N, donc N ÷ d = q
+    } while ((c === 0 || Math.abs(c) > 30) && ++tries < 1000);
+    if (c === 0 || Math.abs(c) > 30) { a = 3; b = 4; d = 2; q = 3; p = 12; N = 6; c = op === '+' ? N - p : p - N; }   // sécurité
+    expr = `(${_sg(a)} \\times ${_sg(b)} ${op} ${_sg(c)}) \\div ${_sg(d)}`;
+    lines = [
+      expr,
+      `(${p} ${op} ${_sg(c)}) \\div ${_sg(d)}`,
+      `(${p} ${_simp(op, c)}) \\div ${_sg(d)}`,
+      `${_sg(N)} \\div ${_sg(d)}`,
+      `${q}`
+    ];
+    intro = `On commence par le calcul entre parenthèses, en commençant par la multiplication, puis on divise.\n\nPour $${_sg(a)} \\times ${_sg(b)}$ : ${why(a, b, 'produit')} Pour $${_sg(N)} \\div ${_sg(d)}$ : ${why(N, d, 'quotient')}`;
+  } else if (type === 14) {    // a ± b × c ± d × e                             (NOUVEAU)
+    const op2 = pick(['+', '-']);
+    const a = _rn(-15, 15), b = _rnAbs(2, 6), c = _rnAbs(2, 6), d = _rnAbs(2, 6), e = _rnAbs(2, 6), p = b * c, r = d * e;
+    const t1 = op === '+' ? a + p : a - p;
+    expr = `${a} ${op} ${_sg(b)} \\times ${_sg(c)} ${op2} ${_sg(d)} \\times ${_sg(e)}`;
+    lines = [
+      expr,
+      `${a} ${op} ${_sg(p)} ${op2} ${_sg(r)}`,
+      `${a} ${_simp(op, p)} ${_simp(op2, r)}`,
+      `${t1} ${_simp(op2, r)}`,
+      `${op2 === '+' ? t1 + r : t1 - r}`
+    ];
+    intro = `On calcule d'abord les deux multiplications (priorité opératoire).\n\nPour $${_sg(b)} \\times ${_sg(c)}$ : ${why(b, c, 'produit')} Pour $${_sg(d)} \\times ${_sg(e)}$ : ${why(d, e, 'produit')} Ensuite, on calcule de gauche à droite.`;
+  } else {                     // (a ± b) ÷ c ± d                               (NOUVEAU)
+    const op2 = pick(['+', '-']);
+    let a, b, inner, c = 0, tries = 0;
+    do {
+      a = _rn(-15, 15); b = _rn(-15, 15);
+      inner = op === '+' ? a + b : a - b;
+      const divs = [2, 3, 4, 5, 6, 7, 8, 9].filter(k => inner !== 0 && inner % k === 0);
+      c = divs.length ? pick(divs) * (Math.random() < 0.5 ? -1 : 1) : 0;
+    } while (c === 0 && ++tries < 500);
+    if (c === 0) { a = 9; b = op === '+' ? 3 : -3; inner = 12; c = 3; }   // sécurité
+    const q = inner / c, d = _rn(-15, 15);
+    expr = `(${a} ${op} ${_sg(b)}) \\div ${_sg(c)} ${op2} ${_sg(d)}`;
+    lines = [
+      expr,
+      `(${a} ${_simp(op, b)}) \\div ${_sg(c)} ${op2} ${_sg(d)}`,
+      `${_sg(inner)} \\div ${_sg(c)} ${op2} ${_sg(d)}`,
+      `${_sg(q)} ${op2} ${_sg(d)}`,
+      `${q} ${_simp(op2, d)}`,
+      `${op2 === '+' ? q + d : q - d}`
+    ];
+    intro = `On commence par le calcul entre parenthèses, puis la division (priorité opératoire).\n\n${why(inner, c, 'quotient')} Ensuite, on calcule de gauche à droite.`;
   }
 
   return {
